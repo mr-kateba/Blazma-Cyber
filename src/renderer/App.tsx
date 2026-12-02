@@ -14,6 +14,8 @@ const START: Record<Settings['startPage'], PageId> = {
   privacy: 'privacy',
 };
 
+export const FIRST_RUN = 'nakhla.firstRun';
+
 export function App() {
   const [settings, setSettings] = useState<Settings | null>(null);
 
@@ -51,7 +53,7 @@ export function App() {
 
   return (
     <I18nProvider lang={settings.language}>
-      <AppProvider settings={settings} setSettings={setSettings} initialPage={START[settings.startPage]}>
+      <AppProvider settings={settings} setSettings={setSettings} initialPage={sessionStorage.getItem(FIRST_RUN) ? 'checkup' : START[settings.startPage]}>
         <Shell />
       </AppProvider>
     </I18nProvider>

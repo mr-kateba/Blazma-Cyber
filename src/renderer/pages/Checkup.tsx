@@ -128,6 +128,7 @@ export function Checkup() {
             </div>
           )}
         </Card>
+        {doneAt && !running && <FirstRunNext />}
         <Notice icon={ShieldCheck}>{t('checkup.readOnly')}</Notice>
         <ScheduleCard />
         <div className="col" style={{ gap: 10 }}>
@@ -158,6 +159,35 @@ export function Checkup() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** After the very first checkup: offer the two things that keep protecting without effort. */
+function FirstRunNext() {
+  const { t } = useI18n();
+  const { settings, updateSettings, toast } = useApp();
+  const [show, setShow] = useState(() => sessionStorage.getItem('nakhla.firstRun') === '1');
+  const [weekly, setWeekly] = useState(false);
+  if (!show) return null;
+  const close = () => {
+    sessionStorage.removeItem('nakhla.firstRun');
+    setShow(false);
+  };
+  return (
+    <Card title={t('checkup.firstRun.title')} subtitle={t('checkup.firstRun.sub')}>
+      <div className="row-wrap" style={{ gap: 8 }}>
+        <button className="btn" disabled={settings.watchDownloads} onClick={() => void updateSettings({ watchDownloads: true }).then(() => toast('green', t('checkup.firstRun.watchOn')))}>
+          {settings.watchDownloads ? <CircleCheck size={14} /> : null} {t('checkup.firstRun.watch')}
+        </button>
+        <button className="btn" disabled={weekly} onClick={async () => {
+          const r = await window.blazma.checkup.setSchedule({ frequency: 'weekly', day: 6, time: '10:00' });
+          if (!r.ok) return toast('red', t(`errors.${r.error}`));
+          setWeekly(true);
+          toast('green', t('checkup.schedule.saved'));
+        }}>{weekly ? <CircleCheck size={14} /> : <CalendarClock size={14} />} {t('checkup.firstRun.weekly')}</button>
+        <button className="btn ghost" onClick={close}>{t('checkup.firstRun.later')}</button>
+      </div>
+    </Card>
   );
 }
 

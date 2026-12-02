@@ -2344,6 +2344,7 @@
     "listCapped": "Showing {{shown}} of {{total}} changes."
   },
   "checkup": {
+    "firstRun": {"title": "Two steps that keep you safe without effort", "sub": "Both optional; change them later in Settings.", "watch": "Check every file I download", "watchOn": "Downloads watch is on", "weekly": "Check my PC every week (Saturday 10:00)", "later": "Later"},
     "title": "Full checkup",
     "subtitle": "One click: device security, signs of tampering, browser extensions, Wi-Fi and watched folders — in plain words.",
     "ready": "Ready when you are",
