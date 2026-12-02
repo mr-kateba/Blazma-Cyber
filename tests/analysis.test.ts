@@ -156,12 +156,28 @@ describe('VirusTotal hash evidence', () => {
   it('maps detection counts conservatively', () => {
     expect(vtSignal({ found: false }).weight).toBe('neutral');
     expect(vtSignal({ found: true, malicious: 0, suspicious: 0 }).weight).toBe('clean');
-    expect(vtSignal({ found: true, malicious: 0, suspicious: 2 }).weight).toBe('weak');
-    expect(vtSignal({ found: true, malicious: 2 }).weight).toBe('strong');
+    expect(vtSignal({ found: true, malicious: 0, suspicious: 2 }).weight).toBe('clean');
+    expect(vtSignal({ found: true, malicious: 0, suspicious: 3 }).weight).toBe('weak');
+    expect(vtSignal({ found: true, malicious: 2 }).weight).toBe('neutral');
+    expect(vtSignal({ found: true, malicious: 3 }).weight).toBe('weak');
+    expect(vtSignal({ found: true, malicious: 5 }).weight).toBe('strong');
+    expect(vtSignal({ found: true, malicious: 7 }).weight).toBe('strong');
     expect(vtSignal({ found: true, malicious: 40 })).toEqual({ source: 'hash_reputation', weight: 'malicious', reasonKey: 'assessment.reason.vt_malicious', reasonArgs: { count: 40 } });
   });
-  it('a single VT detection plus nothing else is suspicious, not malicious', () => {
+  it('one or two VT detections alone do not make a file suspicious', () => {
     const r = assess([vtSignal({ found: true, malicious: 1 })], { availableSources: new Set(['hash_reputation', 'defender', 'yara', 'signature']) });
-    expect(r.verdict).toBe('suspicious');
+    expect(r.verdict).toBe('no_detections');
+    const r5 = assess([vtSignal({ found: true, malicious: 5 })], { availableSources: new Set(['hash_reputation', 'defender', 'yara', 'signature']) });
+    expect(r5.verdict).toBe('suspicious');
+  });
+  it('a valid signature outweighs packing and entropy hints', () => {
+    const all = new Set(['defender', 'yara', 'signature', 'entropy', 'static'] as const);
+    const hints = [
+      { source: 'entropy', weight: 'weak', reasonKey: 'e' },
+      { source: 'static', weight: 'weak', reasonKey: 'p' },
+      { source: 'packer', weight: 'weak', reasonKey: 'd' },
+    ] as const;
+    expect(assess([...hints], { availableSources: new Set(all) }).verdict).toBe('suspicious');
+    expect(assess([...hints, { source: 'signature', weight: 'clean', reasonKey: 's' }], { availableSources: new Set(all) }).verdict).toBe('no_detections');
   });
 });

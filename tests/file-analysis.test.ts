@@ -76,7 +76,11 @@ describe('file analysis', () => {
   it('maps YARA severity meta to evidence weight', () => {
     expect(yaraWeight({ severity: 'malicious' })).toBe('malicious');
     expect(yaraWeight({ severity: 'info' })).toBe('weak');
-    expect(yaraWeight({})).toBe('strong');
+    expect(yaraWeight({})).toBe('weak');
+    expect(yaraWeight({ tc_detection_type: 'Ransomware' })).toBe('malicious');
+    expect(yaraWeight({ tc_detection_type: 'Exploit' })).toBe('strong');
+    expect(yaraWeight({ tc_detection_type: 'Hacktool' })).toBe('weak');
+    expect(yaraWeight({ tc_detection_type: 'PUA' })).toBe('weak');
     const r = buildSignals({ typeId: 'text', entropy: 1, packerHints: [], signature: { checked: false }, interestingCount: 0,
       yara: { ran: true, rulesUsed: 3, matches: [{ rule: 'R', namespace: 'n', tags: [], meta: { severity: 'suspicious' } }] } });
     expect(r.signals).toEqual([{ source: 'yara', weight: 'strong', reasonKey: 'assessment.reason.yara_match', reasonArgs: { rule: 'R' } }]);

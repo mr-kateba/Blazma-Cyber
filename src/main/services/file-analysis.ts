@@ -146,18 +146,25 @@ export interface AnalysisEngines {
   yara?: (path: string, signal: AbortSignal) => Promise<YaraRun>;
 }
 
+/** ReversingLabs family types that name real malware: a match is definitive. */
+const RL_MALICIOUS = new Set(['ransomware', 'backdoor', 'trojan', 'virus', 'infostealer', 'rootkit', 'downloader', 'worm', 'keylogger', 'spyware']);
+/** Exploit rules also match tools that security testers use: strong, not definitive. */
+const RL_STRONG = new Set(['exploit']);
+
 /**
- * Maps YARA rule metadata to evidence weight. Unknown/missing severity = strong.
- * ReversingLabs rules describe named malware families (tc_detection_type): a match on a family rule is
- * definitive, while "PUA" (potentially unwanted software) is only strong evidence.
+ * Maps YARA rule metadata to evidence weight.
+ *  - ReversingLabs rules (tc_detection_type): malware families are definitive; Exploit is strong;
+ *    PUA, Hacktool, Packer, Certificate and anything else are weak (common in legitimate tools).
+ *  - Other rules use `severity`; a rule without one (a user's own rule) counts as weak, never enough
+ *    alone to call a file suspicious.
  */
 export function yaraWeight(meta: YaraMatch['meta']): Signal['weight'] {
   const rlType = String(meta.tc_detection_type ?? '').toLowerCase();
-  if (rlType) return rlType === 'pua' ? 'strong' : 'malicious';
+  if (rlType) return RL_MALICIOUS.has(rlType) ? 'malicious' : RL_STRONG.has(rlType) ? 'strong' : 'weak';
   const sev = String(meta.severity ?? '').toLowerCase();
   if (sev === 'malicious' || sev === 'critical') return 'malicious';
-  if (sev === 'info' || sev === 'low' || sev === 'informational') return 'weak';
-  return 'strong';
+  if (sev === 'suspicious' || sev === 'high' || sev === 'test') return 'strong';
+  return 'weak';
 }
 
 export function buildSignals(input: {

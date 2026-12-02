@@ -32,11 +32,11 @@ describe('Bundled rule pack & engines lock', () => {
     }
   });
 
-  it('ReversingLabs family rules are definitive; PUA is only strong evidence', () => {
+  it('ReversingLabs family rules are definitive; PUA is only weak evidence', () => {
     expect(yaraWeight({ tc_detection_type: 'Ransomware' })).toBe('malicious');
-    expect(yaraWeight({ tc_detection_type: 'PUA' })).toBe('strong');
+    expect(yaraWeight({ tc_detection_type: 'PUA' })).toBe('weak');
     expect(yaraWeight({ severity: 'info' })).toBe('weak');
-    expect(yaraWeight({})).toBe('strong');
+    expect(yaraWeight({})).toBe('weak');
   });
 });
 

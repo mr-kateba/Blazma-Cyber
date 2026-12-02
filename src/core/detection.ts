@@ -55,7 +55,11 @@ export function assess(signals: Signal[], opts: { availableSources: Set<SignalSo
     (s) => (s.source === 'defender' || s.source === 'yara') && s.weight === 'malicious',
   );
 
-  const total = signals.reduce((sum, s) => sum + SCORE[s.weight], 0);
+  // A valid Authenticode signature (the file comes from the publisher it names) outweighs the
+  // structural hints that legitimate software trips all the time: packing, high entropy, odd strings.
+  const signed = signals.some((s) => s.source === 'signature' && s.weight === 'clean');
+  const soft = (s: Signal) => signed && s.weight === 'weak' && (s.source === 'entropy' || s.source === 'static' || s.source === 'packer' || s.source === 'capa');
+  const total = signals.reduce((sum, s) => sum + (soft(s) ? 0 : SCORE[s.weight]), 0);
   const incomplete =
     opts.availableSources.size === 0 ||
     !['defender', 'yara', 'signature'].every((s) => opts.availableSources.has(s as SignalSource));
@@ -77,16 +81,19 @@ export function assess(signals: Signal[], opts: { availableSources: Set<SignalSo
 
 /**
  * Converts a VirusTotal file-hash result into one piece of evidence.
- * A handful of detections among ~70 engines is common for false positives, so only a clear
- * majority signal (>= 5 engines) counts as malicious on its own.
+ * One or two detections among ~70 engines are everyday false positives (games, small tools,
+ * installers), so they do not move the verdict at all. 3+ engines is weak, 5+ strong, 8+ malicious.
  */
 export function vtSignal(r: { found: boolean; malicious?: number; suspicious?: number }): Signal {
   if (!r.found) return { source: 'hash_reputation', weight: 'neutral', reasonKey: 'assessment.reason.vt_unknown' };
   const mal = r.malicious ?? 0;
   const sus = r.suspicious ?? 0;
-  if (mal >= 5) return { source: 'hash_reputation', weight: 'malicious', reasonKey: 'assessment.reason.vt_malicious', reasonArgs: { count: mal } };
-  if (mal >= 1) return { source: 'hash_reputation', weight: 'strong', reasonKey: 'assessment.reason.vt_malicious', reasonArgs: { count: mal } };
-  if (sus >= 1) return { source: 'hash_reputation', weight: 'weak', reasonKey: 'assessment.reason.vt_suspicious', reasonArgs: { count: sus } };
+  const args = { count: mal };
+  if (mal >= 8) return { source: 'hash_reputation', weight: 'malicious', reasonKey: 'assessment.reason.vt_malicious', reasonArgs: args };
+  if (mal >= 5) return { source: 'hash_reputation', weight: 'strong', reasonKey: 'assessment.reason.vt_malicious', reasonArgs: args };
+  if (mal >= 3) return { source: 'hash_reputation', weight: 'weak', reasonKey: 'assessment.reason.vt_malicious', reasonArgs: args };
+  if (mal >= 1) return { source: 'hash_reputation', weight: 'neutral', reasonKey: 'assessment.reason.vt_malicious', reasonArgs: args };
+  if (sus >= 3) return { source: 'hash_reputation', weight: 'weak', reasonKey: 'assessment.reason.vt_suspicious', reasonArgs: { count: sus } };
   return { source: 'hash_reputation', weight: 'clean', reasonKey: 'assessment.reason.vt_clean' };
 }
 
