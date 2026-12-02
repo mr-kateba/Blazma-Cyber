@@ -71,6 +71,7 @@ try {
     await nav('ar', p.key);
     await win.locator('.page-title').first().waitFor();
     await shot(`ar-${p.id}.png`);
+    if (p.id === 'dashboard') { await win.evaluate(() => document.querySelector('.tool-rows')?.scrollIntoView()); await shot('ar-dashboard-tools.png'); }
   }
   docShot('ar-file-analyzer.png', 'file-analyzer-ar.png');
   docShot('ar-privacy.png', 'privacy-ar.png');

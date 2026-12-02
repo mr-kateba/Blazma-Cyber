@@ -1888,3 +1888,27 @@ h3,
   font-family: var(--font-head);
   font-weight: 600;
 }
+
+/* Dashboard: score number, activity rows, quick tools as divider rows */
+.hero-number { display: flex; align-items: baseline; gap: 4px; direction: ltr; font-family: var(--font-head); line-height: 1; }
+.hero-number .num { font-size: 56px; font-weight: 700; color: var(--text); }
+.hero-number .of { font-size: 16px; color: var(--text-3); }
+.hero-number.ok .num { color: var(--green); }
+.hero-number.warn .num { color: var(--amber); }
+.hero-number.bad .num { color: var(--red); }
+.rows { display: flex; flex-direction: column; }
+.line-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); color: var(--text-2); }
+.line-row:last-child { border-bottom: 0; }
+.tool-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border); column-gap: 28px; }
+.tool-row {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0;
+  padding: 14px 6px; text-align: start; cursor: pointer;
+  background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0;
+  color: var(--text); font: inherit; position: relative;
+}
+.tool-row > svg:first-child { color: var(--text-2); flex-shrink: 0; }
+.tool-row:hover { background: var(--panel-hover); }
+.tool-row:hover > svg:first-child { color: var(--accent-text); }
+.tool-row .tool-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.tool-row .chev { color: var(--text-3); flex-shrink: 0; }
+@media (max-width: 900px) { .tool-rows { grid-template-columns: 1fr; } }
