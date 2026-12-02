@@ -1,5 +1,5 @@
 // Wi-Fi security review (pure): the current connection, nearby networks and the Wi-Fi networks this
-// computer has saved. Read-only — Blazma never connects, disconnects, or changes a Wi-Fi setting, and
+// computer has saved. Read-only — Nakhla never connects, disconnects, or changes a Wi-Fi setting, and
 // never reads a saved password (profiles are exported WITHOUT keys and the key element is dropped).
 //
 // Facts come from the Windows WLAN API (numbers, locale-independent) and from exported profile XML.

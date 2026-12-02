@@ -3,18 +3,18 @@
 
 import type { YaraFileResult, YaraMatch } from '../shared/api';
 
-// Starter pack authored for Blazma Cyber. Kept deliberately small and well-explained.
+// Starter pack authored for Nakhla Cyber. Kept deliberately small and well-explained.
 // NOTE: the EICAR rule matches only the name portion, so this source file itself is never
 // detected as the EICAR test file by antivirus engines.
 export const BUILTIN_RULES: Array<{ id: string; name: string; source: string }> = [
   {
     id: 'blazma-eicar',
     name: 'EICAR test file',
-    source: `rule Blazma_EICAR_Test_File
+    source: `rule Nakhla_EICAR_Test_File
 {
   meta:
     description = "EICAR antivirus test file (harmless, used to check that scanners work)"
-    author = "Blazma Cyber"
+    author = "Nakhla Cyber"
     severity = "test"
   strings:
     $name = "EICAR-STANDARD-ANTIVIRUS-TEST-FILE!"
@@ -26,11 +26,11 @@ export const BUILTIN_RULES: Array<{ id: string; name: string; source: string }> 
   {
     id: 'blazma-ps-download-exec',
     name: 'PowerShell download-and-execute',
-    source: `rule Blazma_PowerShell_Download_And_Execute
+    source: `rule Nakhla_PowerShell_Download_And_Execute
 {
   meta:
     description = "Script text that downloads content and executes it in memory. Common in malicious droppers, but also used by some admin scripts."
-    author = "Blazma Cyber"
+    author = "Nakhla Cyber"
     severity = "suspicious"
   strings:
     $d1 = "DownloadString" nocase
@@ -46,11 +46,11 @@ export const BUILTIN_RULES: Array<{ id: string; name: string; source: string }> 
   {
     id: 'blazma-upx-pe',
     name: 'UPX-packed executable',
-    source: `rule Blazma_UPX_Packed_PE
+    source: `rule Nakhla_UPX_Packed_PE
 {
   meta:
     description = "Windows executable packed with UPX. Packing hides code from analysis; it is used by malware and by many legitimate tools."
-    author = "Blazma Cyber"
+    author = "Nakhla Cyber"
     severity = "info"
   strings:
     $s0 = "UPX0"

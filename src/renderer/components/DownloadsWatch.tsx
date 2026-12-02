@@ -8,7 +8,7 @@ import { formatDateTime } from '../format';
 
 const VERDICT_TONE: Record<NonNullable<DownloadEvent['verdict']>, Tone> = { no_detections: 'green', unknown: 'gray', suspicious: 'amber', malicious: 'red' };
 
-/** Dashboard card: opt-in watcher of the Downloads folder (static analysis only, while Blazma is open). */
+/** Dashboard card: opt-in watcher of the Downloads folder (static analysis only, while Nakhla is open). */
 export function DownloadsWatchCard() {
   const { t, locale } = useI18n();
   const { settings, updateSettings, analyzeFile } = useApp();

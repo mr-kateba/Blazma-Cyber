@@ -5,7 +5,7 @@
 //   nothing depends on the Windows display language — unlike `netsh wlan show …` text.
 // - Saved networks come from `netsh wlan export profile` WITHOUT key=clear; the <sharedKey> element
 //   (which would hold the encrypted key) is removed before anything leaves PowerShell, and the
-//   exported files are deleted immediately. Blazma never reads or shows a Wi-Fi password.
+//   exported files are deleted immediately. Nakhla never reads or shows a Wi-Fi password.
 // - Windows 11 treats Wi-Fi scan results as location data: without location permission for desktop
 //   apps the lists come back "access denied", which is reported as such (never as "no networks").
 

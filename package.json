@@ -1,8 +1,8 @@
 {
-  "name": "blazma-cyber",
-  "productName": "Blazma Cyber",
-  "version": "1.1.9",
-  "description": "Privacy-first, local-first bilingual (Arabic/English) Windows cybersecurity workbench.",
+  "name": "nakhla-cyber",
+  "productName": "Nakhla Cyber",
+  "version": "2.0.0",
+  "description": "Nakhla Cyber: a private, local-first Arabic/English security checkup for Windows (formerly Blazma Cyber).",
   "private": true,
   "license": "GPL-3.0-or-later",
   "main": "dist/main/index.cjs",

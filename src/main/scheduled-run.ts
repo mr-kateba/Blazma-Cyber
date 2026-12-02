@@ -1,4 +1,4 @@
-// A checkup started by the scheduled task. Blazma was either launched hidden just for it, or was
+// A checkup started by the scheduled task. Nakhla was either launched hidden just for it, or was
 // already open (the task's second launch wakes this instance). The renderer runs the same checkup as
 // the button does; when it saves the result, the outcome is shown as a Windows notification.
 
@@ -54,7 +54,7 @@ export class ScheduledRun {
     if (this.hiddenLaunch && !this.getWindow()?.isVisible()) this.armQuit(LINGER_MS);
   }
 
-  /** Brings the window up (notification click, or the user starting Blazma normally). */
+  /** Brings the window up (notification click, or the user starting Nakhla normally). */
   show(): void {
     const w = this.getWindow();
     if (!w) return;

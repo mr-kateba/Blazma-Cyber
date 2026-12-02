@@ -3,7 +3,7 @@
 // reaches PowerShell only through BLAZMA_ARG_* variables.
 
 import type { ScheduleStatus } from '../../shared/api';
-import { buildTaskXml, parseTaskXml, taskMatches, TASK_FOLDER, TASK_NAME, type ScheduleConfig } from '../../core/schedule';
+import { buildTaskXml, legacyTaskPlan, parseTaskXml, taskMatches, LEGACY_TASK_FOLDER, TASK_FOLDER, TASK_NAME, type ScheduleConfig } from '../../core/schedule';
 import { runPowerShellJson } from './powershell';
 
 export class ScheduleError extends Error {
@@ -46,7 +46,7 @@ interface QueryOut {
   result?: number | null;
 }
 
-/** `exe` = the Blazma executable a task should start; null in a development build. */
+/** `exe` = the app executable a task should start; null in a development build. */
 export async function scheduleStatus(exe: string | null, id = DEFAULT_ID): Promise<ScheduleStatus> {
   if (process.platform !== 'win32') return { supported: false, reason: 'unsupported_platform', state: 'none', config: null, nextRun: null, lastRun: null, lastResult: null };
   if (!exe) return { supported: false, reason: 'schedule_dev_build', state: 'none', config: null, nextRun: null, lastRun: null, lastResult: null };
@@ -71,4 +71,21 @@ export async function removeSchedule(exe: string | null, id = DEFAULT_ID): Promi
   const r = await runPowerShellJson<{ ok: boolean }>(UNREGISTER, { args: { FOLDER: id.folder, NAME: id.name } });
   if (!r.ok) throw new ScheduleError(r.error === 'powershell_failed' ? 'schedule_failed' : r.error);
   return scheduleStatus(exe, id);
+}
+
+/**
+ * Upgrade from Blazma Cyber 1.x: its task (\Blazma Cyber\Scheduled checkup) starts the old exe,
+ * which the installer replaced. Register the same schedule under \Nakhla Cyber\ for this exe and
+ * remove the old task. Leaves tasks of other copies alone. Returns true when a task was moved.
+ */
+export async function migrateLegacySchedule(exe: string | null): Promise<boolean> {
+  if (process.platform !== 'win32' || !exe) return false;
+  const legacy: TaskId = { folder: LEGACY_TASK_FOLDER, name: TASK_NAME };
+  const r = await runPowerShellJson<QueryOut>(QUERY, { args: { FOLDER: legacy.folder, NAME: legacy.name } });
+  if (!r.ok || !r.data.found) return false;
+  const cfg = legacyTaskPlan(parseTaskXml(r.data.xml ?? ''), exe);
+  if (!cfg) return false;
+  await setSchedule(cfg, exe);
+  await removeSchedule(exe, legacy);
+  return true;
 }

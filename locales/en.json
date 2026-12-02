@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Blazma Cyber",
+    "name": "Nakhla Cyber",
     "tagline": "Security • Forensics • Intelligence",
     "version": "v{{version}}",
     "footer": "Local-first • No telemetry • Authorized use",
@@ -14,7 +14,7 @@
     "english": "English",
     "englishHint": "Left-to-right interface",
     "continue": "Continue",
-    "privacyNote": "Blazma Cyber runs locally. No account, no activation, no telemetry."
+    "privacyNote": "Nakhla Cyber runs locally. No account, no activation, no telemetry."
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -421,7 +421,7 @@
     "p3": "Files are never uploaded automatically.",
     "p4": "API keys are encrypted with Windows credential protection.",
     "activityTitle": "Network activity",
-    "activitySub": "Every external request Blazma Cyber itself attempted.",
+    "activitySub": "Every external request Nakhla Cyber itself attempted.",
     "noActivity": "No external requests have been made.",
     "col": {
       "time": "Time",
@@ -459,7 +459,7 @@
       "passwordCheck": "Password leak check"
     },
     "clearTitle": "Clear local data",
-    "clearSub": "Permanently removes data stored by Blazma Cyber on this machine.",
+    "clearSub": "Permanently removes data stored by Nakhla Cyber on this machine.",
     "clear": {
       "activity": "Clear activity history",
       "network_activity": "Clear network activity log",
@@ -512,7 +512,7 @@
       "ipinfo": "ipinfo.io (optional token)",
       "abusech": "abuse.ch (MalwareBazaar · URLhaus · ThreatFox)"
     },
-    "enginesDesc": "Detection and analysis engines used by Blazma Cyber.",
+    "enginesDesc": "Detection and analysis engines used by Nakhla Cyber.",
     "engineStatus": {
       "available": "Available",
       "unavailable": "Unavailable",
@@ -536,12 +536,12 @@
     "ipinfoNote": "Works without a token at low volume; a token raises limits.",
     "capaOnAnalyze": "Explain what programs can do (capa)",
     "dieOnAnalyze": "Identify compiler / packer (Detect It Easy)",
-    "bundledNote": "Engines included with Blazma were downloaded from their official releases when this version was built and verified with pinned SHA-256 checksums. Blazma never downloads or updates programs by itself.",
+    "bundledNote": "Engines included with Nakhla were downloaded from their official releases when this version was built and verified with pinned SHA-256 checksums. Nakhla never downloads or updates programs by itself.",
     "abusechNote": "One free Auth-Key from auth.abuse.ch covers all three services.",
     "installType": "Copy",
     "portable": "Portable (runs from its folder, e.g. a USB drive)",
     "installed": "Installed for this user",
-    "portableNote": "All data stays in the Blazma-data folder next to the program. API keys are still encrypted for this Windows account, so they must be entered again on another PC.",
+    "portableNote": "All data stays in the Nakhla-data folder next to the program. API keys are still encrypted for this Windows account, so they must be entered again on another PC.",
     "update": {
       "check": "Check for updates",
       "available": "New version available: {{version}}",
@@ -675,7 +675,7 @@
     "tool_not_installed": "The required system tool is not installed on this computer.",
     "subnet_not_local": "Discovery is only allowed on a private network attached to this computer.",
     "subnet_too_large": "The network is too large (maximum /24).",
-    "security_log_needs_admin": "The Security log can only be read with administrator rights: Windows restricts it because it contains logon and audit records. Run Blazma Cyber as administrator to view it.",
+    "security_log_needs_admin": "The Security log can only be read with administrator rights: Windows restricts it because it contains logon and audit records. Run Nakhla Cyber as administrator to view it.",
     "ps_history_missing": "No PowerShell history file exists for this user.",
     "invalid_mode": "Choose a recovery mode.",
     "invalid_mask": "The pattern contains characters that are not allowed.",
@@ -693,7 +693,7 @@
     "not_readable": "This setting could not be read on this device.",
     "not_supported": "Not supported on this device (for example, legacy BIOS).",
     "needs_admin": "Can only be read with administrator rights.",
-    "yara_pack_readonly": "Rule packs shipped with Blazma can be turned off but not deleted.",
+    "yara_pack_readonly": "Rule packs shipped with Nakhla can be turned off but not deleted.",
     "engine_not_bundled": "Not included in this build (it ships with the Windows installer).",
     "engine_unsupported_file": "This engine does not support this file type.",
     "engine_missing": "The engine's program could not be started.",
@@ -731,7 +731,7 @@
     "hash_extractor_script": "This file type (7z / PDF / Office) needs a script extractor that requires Perl or Python. Install it, or extract the hash yourself and open the hash file instead.",
     "hashcat_type_unsupported": "hashcat can’t be mapped to this file’s hash type automatically. Use John the Ripper for this file instead.",
     "evidence_not_found": "This evidence item no longer exists.",
-    "schedule_dev_build": "Scheduling needs the installed (or portable) Blazma Cyber, not a development build.",
+    "schedule_dev_build": "Scheduling needs the installed (or portable) Nakhla Cyber, not a development build.",
     "schedule_failed": "Windows Task Scheduler refused the change. Try again, or check that Task Scheduler is running.",
     "throughput_unavailable": "The network counters can't be read on this computer.",
     "wordlists_full": "Up to 50 wordlists can be remembered. Remove one first."
@@ -824,7 +824,7 @@
     "enginePath": "Executable",
     "chooseEngine": "Choose yr executable…",
     "useDefault": "Use yr from PATH",
-    "installHelp": "Install the official YARA-X command-line tool (yr) from the VirusTotal/yara-x releases page, then select it here. Blazma Cyber never downloads engines automatically.",
+    "installHelp": "Install the official YARA-X command-line tool (yr) from the VirusTotal/yara-x releases page, then select it here. Nakhla Cyber never downloads engines automatically.",
     "engineSaved": "YARA-X engine configured",
     "target": "Target",
     "chooseFile": "Choose file…",
@@ -869,7 +869,7 @@
       "savedUnchecked": "Rule saved (not validated — engine not installed)",
       "empty": "No rules"
     },
-    "engineBundled": "Included with Blazma (verified)"
+    "engineBundled": "Included with Nakhla (verified)"
   },
   "intel": {
     "lookup": "Look up",
@@ -999,7 +999,7 @@
       "zoomOut": "Zoom out",
       "hint": "Drag to rotate · arrow keys and + / − work too",
       "localTime": "Local time there now: {{time}}",
-      "credit": "Imagery: NASA Blue Marble and Black Marble (public domain), bundled with Blazma — the globe itself needs no Internet.",
+      "credit": "Imagery: NASA Blue Marble and Black Marble (public domain), bundled with Nakhla — the globe itself needs no Internet.",
       "aria": "Globe marking the approximate location {{place}} at {{coords}}",
       "unavailable": "The 3D globe can't be shown on this device (WebGL 2 isn't available). The coordinates are in the location card."
     }
@@ -1141,7 +1141,7 @@
     "noEvents": "No matching events",
     "securityLogNote": "The Security log (logons, audit) is readable only with administrator rights.",
     "psHistory": "PowerShell command history",
-    "psHistoryWarning": "This history can contain sensitive values typed on the command line (passwords, tokens). It is shown here only; Blazma Cyber never stores or logs it.",
+    "psHistoryWarning": "This history can contain sensitive values typed on the command line (passwords, tokens). It is shown here only; Nakhla Cyber never stores or logs it.",
     "show": "Show history",
     "historyCount": "last {{shown}} of {{total}} commands"
   },
@@ -1237,7 +1237,7 @@
       "notChecked": "Couldn’t read the archive’s entries to confirm whether it is encrypted (the file may be damaged or incomplete).",
       "officeStandard": "Office document with AES (standard) encryption.",
       "officeLegacy": "Office 97-2003 document with legacy RC4/XOR protection.",
-      "sevenZipCompressedIndex": "This 7z archive keeps its file list compressed, so Blazma can’t tell from the file alone whether the contents are password-protected. If 7-Zip asks for a password when you open a file inside, it is — you can still continue."
+      "sevenZipCompressedIndex": "This 7z archive keeps its file list compressed, so Nakhla can’t tell from the file alone whether the contents are password-protected. If 7-Zip asks for a password when you open a file inside, it is — you can still continue."
     }
   },
   "reports": {
@@ -1292,7 +1292,7 @@
     "os": "Operating system",
     "arch": "Architecture",
     "hostname": "Host name",
-    "appVersion": "Blazma Cyber version",
+    "appVersion": "Nakhla Cyber version",
     "item": "Item",
     "verdict": "Assessment",
     "source": "Source",
@@ -1300,7 +1300,7 @@
     "value": "Value",
     "added": "Added",
     "none": "None",
-    "footer": "Generated locally by Blazma Cyber. Heuristic findings can be false positives; review the evidence.",
+    "footer": "Generated locally by Nakhla Cyber. Heuristic findings can be false positives; review the evidence.",
     "module": {
       "fileAnalyzer": "File Analyzer",
       "ipIntel": "IP Intelligence",
@@ -1368,12 +1368,12 @@
       "task": "Scheduled task",
       "service": "Service"
     },
-    "ownTask": "Blazma's scheduled checkup"
+    "ownTask": "Nakhla's scheduled checkup"
   },
   "devsec": {
     "title": "Device Security",
     "subtitle": "A read-only check of the most important Windows protections, explained simply.",
-    "readOnly": "Blazma only reads these settings — it never changes them. For each weakness you get the reason and the steps to fix it yourself.",
+    "readOnly": "Nakhla only reads these settings — it never changes them. For each weakness you get the reason and the steps to fix it yourself.",
     "rescan": "Check again",
     "scanning": "Checking your device… (this can take up to a minute)",
     "score": "Security score",
@@ -1407,7 +1407,7 @@
     "why": "Why it matters:",
     "fix": "How to fix:",
     "openSettings": "Open the Windows setting",
-    "adminNote": "Some facts (like the TPM chip) can only be read by an administrator. Blazma runs without administrator rights, so they are shown as unknown instead of guessed.",
+    "adminNote": "Some facts (like the TPM chip) can only be read by an administrator. Nakhla runs without administrator rights, so they are shown as unknown instead of guessed.",
     "detail": {
       "days": "{{days}} days ago",
       "profilesOff": "Off for: {{profiles}}",
@@ -1496,7 +1496,7 @@
     "ask": "What does “{{term}}” mean?",
     "verdict": {
       "title": "The assessment",
-      "text": "Blazma combines every check it ran (static analysis, signature, Defender, YARA, reputation) into one verdict and lists the reasons. If an engine could not run, the file is marked “Unknown” instead of “Clean”."
+      "text": "Nakhla combines every check it ran (static analysis, signature, Defender, YARA, reputation) into one verdict and lists the reasons. If an engine could not run, the file is marked “Unknown” instead of “Clean”."
     },
     "engines": {
       "title": "Scan engines",
@@ -1508,7 +1508,7 @@
     },
     "filetype": {
       "title": "Real file type",
-      "text": "Blazma reads the first bytes of the file to know what it really is. A file called “photo.jpg” that is actually a program is a classic trick."
+      "text": "Nakhla reads the first bytes of the file to know what it really is. A file called “photo.jpg” that is actually a program is a classic trick."
     },
     "entropy": {
       "title": "Entropy",
@@ -1544,7 +1544,7 @@
     },
     "defender": {
       "title": "Microsoft Defender",
-      "text": "The antivirus built into Windows. Blazma asks it to scan files and shows you the result; it never turns it off or changes its settings."
+      "text": "The antivirus built into Windows. Nakhla asks it to scan files and shows you the result; it never turns it off or changes its settings."
     },
     "rdap": {
       "title": "Registration (RDAP/WHOIS)",
@@ -1580,7 +1580,7 @@
     },
     "offline_mode": {
       "title": "Offline Mode",
-      "text": "When on, Blazma refuses every internet request before it happens. Everything local keeps working. Turn it off only when you want an online lookup."
+      "text": "When on, Nakhla refuses every internet request before it happens. Everything local keeps working. Turn it off only when you want an online lookup."
     },
     "timeline": {
       "title": "Timeline",
@@ -1600,7 +1600,7 @@
     },
     "k_anonymity": {
       "title": "How can it check without seeing my password?",
-      "text": "Your password is turned into a fingerprint (SHA-1) on this computer. Only the first 5 characters of that fingerprint are sent. The service replies with hundreds of leaked fingerprints that start the same way, and Blazma compares them here. The service never learns your password or which one you checked."
+      "text": "Your password is turned into a fingerprint (SHA-1) on this computer. Only the first 5 characters of that fingerprint are sent. The service replies with hundreds of leaked fingerprints that start the same way, and Nakhla compares them here. The service never learns your password or which one you checked."
     },
     "tampering": {
       "title": "What is tampering?",
@@ -1612,7 +1612,7 @@
     },
     "downloads_watch": {
       "title": "What does watching downloads do?",
-      "text": "When a download finishes, Blazma checks it the same way as \"Scan a file\": it reads the file without opening or running it. You get a notification only if something looks suspicious. It works only while Blazma is open and never moves or deletes files."
+      "text": "When a download finishes, Nakhla checks it the same way as \"Scan a file\": it reads the file without opening or running it. You get a notification only if something looks suspicious. It works only while Nakhla is open and never moves or deletes files."
     },
     "event_logs": {
       "title": "What are event logs?",
@@ -1628,7 +1628,7 @@
     },
     "packet_capture": {
       "title": "What is a packet capture?",
-      "text": "Everything a computer sends or receives on a network travels in small packets. A capture records them for a short time so they can be examined: which devices talk, to whom, with which protocol, and whether it is encrypted. Blazma reads only what travels in the clear (like website names in HTTPS handshakes) and never decrypts anything."
+      "text": "Everything a computer sends or receives on a network travels in small packets. A capture records them for a short time so they can be examined: which devices talk, to whom, with which protocol, and whether it is encrypted. Nakhla reads only what travels in the clear (like website names in HTTPS handshakes) and never decrypts anything."
     },
     "service_scan": {
       "title": "What does a service scan show?",
@@ -1648,7 +1648,7 @@
     }
   },
   "mode": {
-    "title": "How will you use Blazma?",
+    "title": "How will you use Nakhla?",
     "simple": "Simple",
     "simpleHint": "The essentials: device security, scan a file, check a link. Plain explanations.",
     "expert": "Expert",
@@ -1821,7 +1821,7 @@
       "html": "Web page (login forms)"
     },
     "analyzeAttachment": "Analyze",
-    "attachmentNote": "“Analyze” saves the attachment to Blazma's private temp folder under a name that can't run, then scans it in File Analyzer. It is never opened.",
+    "attachmentNote": "“Analyze” saves the attachment to Nakhla's private temp folder under a name that can't run, then scans it in File Analyzer. It is never opened.",
     "route": "Delivery route ({{count}} servers)",
     "routeSub": "Servers the message passed through, newest first.",
     "hopFrom": "From",
@@ -1845,7 +1845,7 @@
     "verdictTitle": "Is this QR code safe to use?",
     "contentTitle": "What the code contains",
     "raw": "Full content",
-    "secretHidden": "This code contains a secret. It is not shown here, and Blazma does not store it.",
+    "secretHidden": "This code contains a secret. It is not shown here, and Nakhla does not store it.",
     "actionsTitle": "Check it further",
     "actionsHint": "The tool opens with the value filled in — nothing is looked up until you start it.",
     "disclaimer": "Scammers stick fake QR codes on parking meters, posters, parcels and letters (“quishing”). If the code came from somewhere unexpected, reach the company through its official app or website instead.",
@@ -2028,7 +2028,7 @@
   "ext": {
     "title": "Browser extensions",
     "subtitle": "What the add-ons in your browsers are allowed to do, and where they came from.",
-    "readOnly": "Blazma only reads the files your browsers keep about their extensions. It never changes, disables or uploads anything.",
+    "readOnly": "Nakhla only reads the files your browsers keep about their extensions. It never changes, disables or uploads anything.",
     "rescan": "Check again",
     "noBrowsers": "No supported browser found for this user",
     "noBrowsersHint": "Supported: Chrome, Edge, Brave, Vivaldi, Opera, Chromium and Firefox.",
@@ -2114,9 +2114,9 @@
     "subtitle": "Every finished download is scanned without being opened.",
     "toggle": "Check new downloads automatically",
     "on": "Watching: ",
-    "off": "Off. Turn it on to scan each new download while Blazma is open.",
+    "off": "Off. Turn it on to scan each new download while Nakhla is open.",
     "none": "No new downloads yet.",
-    "note": "Only while Blazma is open. Files are read, never opened, moved or deleted. A notification appears only for suspicious results.",
+    "note": "Only while Nakhla is open. Files are read, never opened, moved or deleted. A notification appears only for suspicious results.",
     "details": "Show details",
     "status": {
       "queued": "Waiting",
@@ -2166,7 +2166,7 @@
   "wifi": {
     "title": "Wi-Fi",
     "subtitle": "How safe is your Wi-Fi? Your connection, the networks around you, and the networks this computer remembers.",
-    "readOnly": "Read-only: Blazma never connects, disconnects or changes any Wi-Fi setting, and never reads a Wi-Fi password.",
+    "readOnly": "Read-only: Nakhla never connects, disconnects or changes any Wi-Fi setting, and never reads a Wi-Fi password.",
     "refresh": "Refresh",
     "updated": "Read {{time}}",
     "reason": {
@@ -2174,7 +2174,7 @@
       "wlan_unavailable": "Windows Wi-Fi information could not be read"
     },
     "reasonHint": "The Wi-Fi page needs a wireless adapter and the WLAN AutoConfig service. Wired-only computers have nothing to show here.",
-    "locationBlocked": "Windows treats Wi-Fi names and nearby networks as location data. Allow desktop apps to use your location to see them here — Blazma does not use your location itself.",
+    "locationBlocked": "Windows treats Wi-Fi names and nearby networks as location data. Allow desktop apps to use your location to see them here — Nakhla does not use your location itself.",
     "openLocation": "Open location settings",
     "current": "Your connection",
     "notConnected": "This computer is not connected to a Wi-Fi network right now.",
@@ -2283,7 +2283,7 @@
     "title": "File integrity monitor",
     "subtitle": "Take a fingerprint of a folder, then check later exactly which files were added, removed or changed.",
     "newTitle": "Watch a folder",
-    "newSub": "Blazma records the SHA-256 of every file (read-only; files are never opened or run).",
+    "newSub": "Nakhla records the SHA-256 of every file (read-only; files are never opened or run).",
     "suggested": "Suggested places malware likes to change:",
     "chooseFolder": "Choose a folder…",
     "privacyNote": "Fingerprints stay on this computer. Linked folders and junctions are not followed; up to 50,000 files per folder.",
@@ -2418,13 +2418,13 @@
     "reportArea": "Area",
     "reportState": "Result",
     "reportDetail": "Details",
-    "reportFooter": "Generated locally by Blazma Cyber. Only results and counts are included — no files, addresses or personal data.",
+    "reportFooter": "Generated locally by Nakhla Cyber. Only results and counts are included — no files, addresses or personal data.",
     "savePdf": "Save report (PDF)",
     "saveHtml": "Save report (HTML)",
     "reportSaved": "Report saved — it is also in Reports.",
     "schedule": {
       "title": "Repeat automatically",
-      "sub": "Blazma can run this checkup on a schedule and tell you the result in a notification.",
+      "sub": "Nakhla can run this checkup on a schedule and tell you the result in a notification.",
       "frequency": "How often",
       "daily": "Every day",
       "weekly": "Every week",
@@ -2442,18 +2442,18 @@
       "next": "Next run: {{date}}",
       "last": "Last run: {{date}}",
       "state": {
-        "other_copy": "The scheduled task starts a different copy of Blazma (was it moved?). Save to point it at this one.",
-        "edited": "The scheduled task was changed outside Blazma. Save to restore Blazma's schedule, or turn it off.",
+        "other_copy": "The scheduled task starts a different copy of Nakhla (was it moved?). Save to point it at this one.",
+        "edited": "The scheduled task was changed outside Nakhla. Save to restore Nakhla's schedule, or turn it off.",
         "disabled": "The scheduled task is turned off in Windows Task Scheduler."
       },
-      "how": "Uses a Windows Task Scheduler task for your account only (no administrator rights): it opens Blazma in the background while you are signed in, runs the same read-only checkup, and shows a notification. Missed runs (PC off) happen at the next sign-in. Remove it here at any time."
+      "how": "Uses a Windows Task Scheduler task for your account only (no administrator rights): it opens Nakhla in the background while you are signed in, runs the same read-only checkup, and shows a notification. Missed runs (PC off) happen at the next sign-in. Remove it here at any time."
     },
     "notify": {
       "ok": "Scheduled checkup: everything looks good",
       "attention": "Scheduled checkup: {{n}} area(s) deserve a look",
       "problem": "Scheduled checkup: {{n}} area(s) need attention",
       "unavailable": "Scheduled checkup: nothing could be checked",
-      "body": "Click to open the results in Blazma Cyber."
+      "body": "Click to open the results in Nakhla Cyber."
     }
   },
   "ports": {
@@ -2523,7 +2523,7 @@
   "startup": {
     "title": "What starts with Windows",
     "subtitle": "Programs that start automatically when you sign in, who made them, and where they live.",
-    "intro": "Most startup programs are normal (cloud storage, drivers, chat apps). Blazma checks each program's digital signature and location. To turn one off, use Windows' own Startup apps page — Blazma never changes it.",
+    "intro": "Most startup programs are normal (cloud storage, drivers, chat apps). Nakhla checks each program's digital signature and location. To turn one off, use Windows' own Startup apps page — Nakhla never changes it.",
     "listTitle": "{{n}} startup program(s)",
     "attentionSub": "{{n}} worth a look",
     "allFine": "Nothing unusual found",

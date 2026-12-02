@@ -1,5 +1,5 @@
 import { app, clipboard, dialog, ipcMain, Notification, safeStorage, shell, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
-import { rmSync, mkdirSync } from 'node:fs';
+import { existsSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import type { ClearTarget, Result } from '../shared/api';
 import { NetworkGate, OfflineModeError } from '../core/network-gate';
 import { isIP } from '../core/validation';
@@ -33,7 +33,7 @@ import { NetToolsError, NetToolsService } from './services/nettools';
 import { ReportError, ReportService } from './services/reports';
 import type { DefenderScanKind } from '../shared/api';
 import { validateAbsolutePath } from '../core/validation';
-import { basename } from 'node:path';
+import { basename, join } from 'node:path';
 import { getSystemSnapshot } from './services/system-info';
 import { getWindowsFacts } from './services/windows-security';
 import { HistoryService } from './services/history';
@@ -41,7 +41,7 @@ import { SecretStore, isApiKeyService } from './services/secrets';
 import { SettingsService } from './services/settings';
 import { applyWindowTheme } from './window-theme';
 import { logger, setLogLevel } from './services/logger';
-import { removeSchedule, ScheduleError, scheduleStatus, setSchedule } from './services/schedule';
+import { migrateLegacySchedule, removeSchedule, ScheduleError, scheduleStatus, setSchedule } from './services/schedule';
 import { sanitizeSchedule } from '../core/schedule';
 import type { ScheduledRun } from './scheduled-run';
 import { dataDir, portableDataDir, subDir } from './services/paths';
@@ -526,6 +526,16 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
     logger.security('scheduled_checkup_removed', {});
     return { ok: true, data: st };
   });
+  // Once after the upgrade from Blazma Cyber 1.x: move its scheduled-checkup task to this program.
+  const scheduleMarker = join(subDir('state'), 'schedule-migrated-v2');
+  if (exe() && !existsSync(scheduleMarker)) {
+    void migrateLegacySchedule(exe())
+      .then((moved) => {
+        writeFileSync(scheduleMarker, new Date().toISOString());
+        if (moved) logger.security('scheduled_checkup_migrated', {});
+      })
+      .catch((e: unknown) => logger.warn('schedule_migration_failed', { error: String(e) }));
+  }
 
   // ---- File integrity monitoring (read-only hashing of folders the user picks) ----
   const fim = new FimService();

@@ -95,7 +95,7 @@ ${REPORT_STYLE}
 </head>
 <body><div class="page">
 <header>
-  <div class="brand">Blazma Cyber</div>
+  <div class="brand">Nakhla Cyber</div>
   <h1>${escapeHtml(t('checkup.reportTitle'))}</h1>
   <div class="muted">${escapeHtml(t('report.generated', { time: fmt(lang, generatedAt) }))} · <bdi dir="ltr" class="ltr">v${escapeHtml(appVersion)}</bdi></div>
 </header>

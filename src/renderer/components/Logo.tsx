@@ -1,4 +1,4 @@
-/** Blazma Cyber mark — the Blazma family hexagon (same as Blazma Get / Blazma Boost) with a shield. */
+/** Nakhla Cyber mark — the Nakhla family hexagon (same as Nakhla Get / Nakhla Boost) with a shield. */
 export function Logo({ size = 38, className = 'brand-logo' }: { size?: number; className?: string }) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">

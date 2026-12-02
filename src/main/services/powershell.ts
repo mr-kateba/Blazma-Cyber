@@ -61,7 +61,7 @@ export function runPowerShellJson<T>(script: string, opts: PsOptions = {}): Prom
 }
 
 /**
- * Clean environment for PowerShell children, with args as BLAZMA_ARG_*. When Blazma is started from
+ * Clean environment for PowerShell children, with args as BLAZMA_ARG_*. When Nakhla is started from
  * PowerShell 7 (pwsh), PSModulePath points at PowerShell 7 modules; Windows PowerShell 5.1 would then
  * try to load those (e.g. Microsoft.PowerShell.Security) and fail, so Get-AuthenticodeSignature
  * silently returned nothing. Without the variable, 5.1 rebuilds its own default module path.

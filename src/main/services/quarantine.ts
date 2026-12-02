@@ -2,7 +2,7 @@
 //
 // Design goals (see SECURITY.md):
 //  - A quarantined file must not be runnable by accident. We store it with a neutral extension
-//    (.blazmaq) in a protected directory, with 0o600 permissions, AND byte-obfuscated (XOR 0xFF)
+//    (.nakhlaq; .blazmaq from Blazma Cyber is still read) in a protected directory, with 0o600 permissions, AND byte-obfuscated (XOR 0xFF)
 //    so a stored blob is never a valid PE/script that could be double-clicked into execution.
 //  - Enough metadata is kept to restore the exact original bytes (verified by SHA-256).
 //  - Nothing is ever permanently deleted automatically; delete is an explicit user action.
@@ -10,7 +10,7 @@
 // The XOR is obfuscation for safety, not encryption; it is a deliberate, reversible neutralization.
 
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync } from 'node:fs';
 import { chmod, mkdir, rename, rm, stat, unlink } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
@@ -53,8 +53,13 @@ export class QuarantineService {
   private write(entries: QuarantineEntry[]): void {
     writeJson(this.indexFile, entries);
   }
+  /** New items are written as .nakhlaq; items quarantined by Blazma Cyber keep their .blazmaq file. */
+  private newBlobPath(id: string): string {
+    return join(this.dir, `${id}.nakhlaq`);
+  }
   private blobPath(id: string): string {
-    return join(this.dir, `${id}.blazmaq`);
+    const legacy = join(this.dir, `${id}.blazmaq`);
+    return !existsSync(this.newBlobPath(id)) && existsSync(legacy) ? legacy : this.newBlobPath(id);
   }
 
   list(): QuarantineEntry[] {
@@ -80,7 +85,7 @@ export class QuarantineService {
     if (!st.isFile()) throw new QuarantineError('not_a_file');
 
     const id = `q-${Date.now().toString(36)}-${createHash('sha1').update(v.path).digest('hex').slice(0, 10)}`;
-    const dest = this.blobPath(id);
+    const dest = this.newBlobPath(id);
     await mkdir(this.dir, { recursive: true, mode: 0o700 });
 
     // Stream original -> hash + neutralized copy, then remove the original.
@@ -153,7 +158,7 @@ export class QuarantineService {
       // ENOENT is what we want.
     }
 
-    const tmp = `${dest}.blazma-restore-${process.pid}`;
+    const tmp = `${dest}.nakhla-restore-${process.pid}`;
     const hash = createHash('sha256');
     const verify = new Transform({
       transform(chunk: Buffer, _e, cb) {

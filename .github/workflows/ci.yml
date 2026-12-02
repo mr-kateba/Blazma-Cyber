@@ -1,6 +1,7 @@
-# Continuous verification on real Windows (and Linux).
+# Continuous verification on real Windows.
 # - check:    typecheck + unit tests + locale parity; on Windows this includes
-#             tests/windows-integration.test.ts (real PowerShell, Defender, Authenticode).
+#             tests/windows-integration.test.ts (real PowerShell, Defender, Authenticode, Task Scheduler)
+#             through NAKHLA_WIN_INTEGRATION=1 (the runner is disposable).
 # - e2e:      drives the real Electron app through every module (Arabic + English).
 # - package:  builds the NSIS installer and smoke-tests the packaged app.
 # Windows jobs fetch the bundled engines (YARA-X, capa, Detect It Easy) and verify their pinned SHA-256.
@@ -24,12 +25,8 @@ concurrency:
 
 jobs:
   check:
-    name: check (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    name: check (windows)
+    runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -38,16 +35,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - if: runner.os == 'Windows'
-        name: Cache bundled engines (keyed by engines.lock.json)
+      - name: Cache bundled engines (keyed by engines.lock.json)
         uses: actions/cache@v4
         with:
           path: build/engines
           key: engines-${{ runner.os }}-${{ hashFiles('engines.lock.json', 'engines/licenses/**') }}
-      - if: runner.os == 'Windows'
-        name: Fetch and verify bundled engines (SHA-256 pinned)
+      - name: Fetch and verify bundled engines (SHA-256 pinned)
         run: node scripts/fetch-engines.mjs
       - run: npm run check
+        env:
+          NAKHLA_WIN_INTEGRATION: '1'
 
   e2e:
     name: e2e (windows)
@@ -72,13 +69,13 @@ jobs:
         # pw:browser prints the Electron process output if it fails to start.
         env:
           DEBUG: pw:browser
-        run: node scripts/ui-smoke.mjs "$env:SystemRoot\System32\notepad.exe"
+        run: node scripts/ui-smoke.mjs
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: screenshots-windows
-          path: docs/screenshots/
+          path: screenshots-tmp/
           retention-days: 14
 
   package:
@@ -103,11 +100,11 @@ jobs:
         run: node scripts/fetch-engines.mjs
       - run: npm run dist:win
       - name: Packaged app smoke test
-        run: node scripts/package-smoke.mjs "release\win-unpacked\Blazma Cyber.exe"
+        run: node scripts/package-smoke.mjs "release\win-unpacked\Nakhla Cyber.exe"
       - name: Portable zip + smoke test in portable mode (data must stay next to the program)
         run: |
-          node scripts/make-portable.mjs release/win-unpacked release/Blazma-Cyber-x64-portable.zip
-          node scripts/package-smoke.mjs "release\win-unpacked\Blazma Cyber.exe" --portable
+          node scripts/make-portable.mjs release/win-unpacked release/Nakhla-Cyber-x64-portable.zip
+          node scripts/package-smoke.mjs "release\win-unpacked\Nakhla Cyber.exe" --portable
       - name: Upload installer (unsigned)
         uses: actions/upload-artifact@v4
         with:

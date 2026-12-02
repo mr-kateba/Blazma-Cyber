@@ -1,7 +1,7 @@
 // Device Security Score (pure): turns read-only Windows facts into explained checks and a score.
 //
 // Honesty rules: a check whose fact could not be read is `unknown` (with a reason) and is left out of
-// the score — it never counts as passed or failed. Blazma never changes these settings; each check
+// the score — it never counts as passed or failed. Nakhla never changes these settings; each check
 // explains why it matters and how the user can fix it, optionally opening the right Windows page.
 
 export type CheckStatus = 'pass' | 'warn' | 'fail' | 'unknown';
@@ -112,7 +112,7 @@ export function evaluateDevice(raw: RawDeviceFacts, now: Date): DeviceSecurityRe
   c.push(raw.secureBoot == null ? unknown('secure_boot', 2, null, 'not_supported') : check('secure_boot', 2, null, raw.secureBoot === 1 ? 'pass' : 'fail'));
 
   // Drive encryption (BitLocker) is deliberately not checked: turning it on without keeping the
-  // recovery key safe can lock people out of their own data, so Blazma does not push users to it.
+  // recovery key safe can lock people out of their own data, so Nakhla does not push users to it.
 
   // Automatic sign-in stores a password in the registry.
   c.push(raw.autoLogon == null ? unknown('auto_logon', 1, null) : check('auto_logon', 1, null, raw.autoLogon === '1' ? 'fail' : 'pass'));

@@ -1,4 +1,4 @@
-// The single choke point for every EXTERNAL network request Blazma makes.
+// The single choke point for every EXTERNAL network request Nakhla makes.
 // - Offline Mode blocks all requests before any socket is opened.
 // - Every attempted request (allowed or blocked) is recorded in the Network Activity log,
 //   describing WHAT kind of data was sent, never the secret values themselves.

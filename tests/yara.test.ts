@@ -10,7 +10,7 @@ import { BUILTIN_RULES, parseNdjson } from '../src/core/yara';
 import { YaraService } from '../src/main/services/yara';
 
 // Captured from the real YARA-X CLI 1.20.0 (`--output-format ndjson --print-meta --print-namespace`).
-const REAL_OUTPUT = `{"path":"/t/eicar.com","rules":[{"identifier":"Blazma_EICAR_Test_File","namespace":"blazma-eicar","meta":[["description","EICAR test"],["severity","test"]],"tags":[]}]}
+const REAL_OUTPUT = `{"path":"/t/eicar.com","rules":[{"identifier":"Nakhla_EICAR_Test_File","namespace":"blazma-eicar","meta":[["description","EICAR test"],["severity","test"]],"tags":[]}]}
 {"path":"/t/clean.txt","rules":[]}
 `;
 
@@ -18,7 +18,7 @@ describe('YARA output parsing', () => {
   it('parses real YARA-X ndjson (meta as key/value pairs)', () => {
     const r = parseNdjson(REAL_OUTPUT);
     expect(r).toHaveLength(2);
-    expect(r[0]!.matches[0]).toEqual({ rule: 'Blazma_EICAR_Test_File', namespace: 'blazma-eicar', tags: [], meta: { description: 'EICAR test', severity: 'test' } });
+    expect(r[0]!.matches[0]).toEqual({ rule: 'Nakhla_EICAR_Test_File', namespace: 'blazma-eicar', tags: [], meta: { description: 'EICAR test', severity: 'test' } });
     expect(r[1]!.matches).toEqual([]);
   });
   it('ignores garbage lines and supports object-style meta', () => {
@@ -63,10 +63,10 @@ describe.skipIf(!YR || !existsSync(YR))('YARA-X integration (real engine)', () =
   });
   it('scans a folder non-recursively and recursively', async () => {
     const flat = await svc.scan(work, { recursive: false, signal: new AbortController().signal });
-    expect(flat.files.find((f) => f.path.endsWith('eicar.com'))!.matches[0]!.rule).toBe('Blazma_EICAR_Test_File');
+    expect(flat.files.find((f) => f.path.endsWith('eicar.com'))!.matches[0]!.rule).toBe('Nakhla_EICAR_Test_File');
     expect(flat.files.some((f) => f.path.endsWith('drop.ps1'))).toBe(false);
     const deep = await svc.scan(work, { recursive: true, signal: new AbortController().signal });
-    expect(deep.files.find((f) => f.path.endsWith('drop.ps1'))!.matches[0]!.rule).toBe('Blazma_PowerShell_Download_And_Execute');
+    expect(deep.files.find((f) => f.path.endsWith('drop.ps1'))!.matches[0]!.rule).toBe('Nakhla_PowerShell_Download_And_Execute');
     expect(deep.matchedFiles).toBe(2);
   });
   it('rejects an invalid custom rule and accepts a valid one', async () => {
@@ -81,7 +81,7 @@ describe.skipIf(!YR || !existsSync(YR))('YARA-X integration (real engine)', () =
   it('disabled rules are not used', async () => {
     await svc.setEnabled('blazma-eicar', false);
     const r = await svc.scan(join(work, 'eicar.com'), { recursive: false, signal: new AbortController().signal });
-    expect(r.files[0]!.matches.map((m) => m.rule)).not.toContain('Blazma_EICAR_Test_File');
+    expect(r.files[0]!.matches.map((m) => m.rule)).not.toContain('Nakhla_EICAR_Test_File');
     await svc.setEnabled('blazma-eicar', true);
   });
 });

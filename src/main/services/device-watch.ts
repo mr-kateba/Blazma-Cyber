@@ -1,6 +1,6 @@
 // Remembers the devices seen on the user's own networks so a never-before-seen device can be
 // flagged. Read-only with respect to the network (it only stores MAC addresses the discovery
-// already found) and stored locally like the rest of Blazma's state.
+// already found) and stored locally like the rest of Nakhla's state.
 
 import { join } from 'node:path';
 import { classifyDevices, rememberDevices, type DeviceWatchResult, type KnownDevice, type SeenDevice } from '../../core/known-devices';

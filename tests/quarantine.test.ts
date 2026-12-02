@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -47,7 +47,7 @@ describe('quarantine', () => {
 
     // Stored blob is neutralized: it must NOT start with the MZ magic
     const qdir = join(dataDir, 'quarantine');
-    const blob = readdirSync(qdir).find((f) => f.endsWith('.blazmaq'))!;
+    const blob = readdirSync(qdir).find((f) => f.endsWith('.nakhlaq'))!;
     const stored = readFileSync(join(qdir, blob));
     expect(stored[0]).not.toBe(0x4d);
     expect(stored[0]).toBe(0x4d ^ 0xff);
@@ -68,6 +68,18 @@ describe('quarantine', () => {
     rmSync(target);
   });
 
+  it('restores items quarantined by Blazma Cyber (.blazmaq)', async () => {
+    const p = makeFile('old.txt', 'kept from 1.x');
+    const entry = await q.quarantine(p, 'test');
+    const qdir = join(dataDir, 'quarantine');
+    renameSync(join(qdir, `${entry.id}.nakhlaq`), join(qdir, `${entry.id}.blazmaq`));
+    const target = join(workDir, 'old-restored.txt');
+    await q.restore(entry.id, target);
+    expect(readFileSync(target, 'utf8')).toBe('kept from 1.x');
+    expect(readdirSync(qdir).some((f) => f.endsWith('.blazmaq'))).toBe(false);
+    rmSync(target);
+  });
+
   it('refuses to overwrite an existing file on restore', async () => {
     const p = makeFile('a.txt', 'hello');
     const entry = await q.quarantine(p, 'test');
@@ -79,9 +91,9 @@ describe('quarantine', () => {
     const p = makeFile('b.txt', 'data');
     const entry = await q.quarantine(p, 'test');
     const qdir = join(dataDir, 'quarantine');
-    expect(readdirSync(qdir).some((f) => f.endsWith('.blazmaq'))).toBe(true);
+    expect(readdirSync(qdir).some((f) => f.endsWith('.nakhlaq'))).toBe(true);
     await q.remove(entry.id);
-    expect(readdirSync(qdir).some((f) => f.endsWith('.blazmaq'))).toBe(false);
+    expect(readdirSync(qdir).some((f) => f.endsWith('.nakhlaq'))).toBe(false);
     expect(q.list()).toHaveLength(0);
   });
 

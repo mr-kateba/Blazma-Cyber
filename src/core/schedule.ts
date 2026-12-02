@@ -1,11 +1,13 @@
-// Scheduled checkup (pure): the Windows Task Scheduler task that starts Blazma with
+// Scheduled checkup (pure): the Windows Task Scheduler task that starts Nakhla Cyber with
 // `--scheduled-checkup` once a day or once a week, and reading that task back.
 //
 // The task belongs to the signed-in user, runs only while they are signed in, never elevated, and
-// does nothing but open Blazma (hidden) to run the read-only checkup and show a notification.
+// does nothing but open the app (hidden) to run the read-only checkup and show a notification.
 
 export const SCHEDULED_FLAG = '--scheduled-checkup';
-export const TASK_FOLDER = '\\Blazma Cyber\\';
+export const TASK_FOLDER = '\\Nakhla Cyber\\';
+/** Where Blazma Cyber 1.x registered the task; moved to TASK_FOLDER on the first start after the upgrade. */
+export const LEGACY_TASK_FOLDER = '\\Blazma Cyber\\';
 export const TASK_NAME = 'Scheduled checkup';
 
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6; // Sunday = 0, like Date#getDay
@@ -43,8 +45,8 @@ export function buildTaskXml(cfg: ScheduleConfig, exe: string, today: Date): str
   return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Author>Blazma Cyber</Author>
-    <Description>Opens Blazma Cyber in the background to run its read-only checkup and show the result as a notification. Created from Blazma Cyber's Full checkup page; remove it there.</Description>
+    <Author>Nakhla Cyber</Author>
+    <Description>Opens Nakhla Cyber in the background to run its read-only checkup and show the result as a notification. Created from Nakhla Cyber's Full checkup page; remove it there.</Description>
   </RegistrationInfo>
   <Triggers>
     <CalendarTrigger>
@@ -87,7 +89,7 @@ const tag = (xml: string, name: string) => {
 };
 
 export interface ScheduledTaskInfo {
-  /** The schedule, when the task's trigger is one Blazma writes (otherwise it was edited elsewhere). */
+  /** The schedule, when the task's trigger is one Nakhla writes (otherwise it was edited elsewhere). */
   config: ScheduleConfig | null;
   command: string | null;
   args: string | null;
@@ -113,7 +115,21 @@ export function parseTaskXml(xml: string): ScheduledTaskInfo {
   return { config, command, args };
 }
 
-/** True when the task still starts this copy of Blazma with the scheduled-checkup flag. */
+/** True when the task still starts this copy of the app with the scheduled-checkup flag. */
 export function taskMatches(info: ScheduledTaskInfo, exe: string): boolean {
   return !!info.command && info.command.toLowerCase() === exe.toLowerCase() && (info.args ?? '').trim() === SCHEDULED_FLAG;
+}
+
+const dirOf = (p: string) => p.slice(0, Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/'))).toLowerCase();
+const fileOf = (p: string) => p.slice(Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/')) + 1).toLowerCase();
+
+/**
+ * A task left by Blazma Cyber 1.x that should move to this program: it starts the old (or this)
+ * executable from the same install folder with the scheduled-checkup flag, on a schedule we can read.
+ * Returns the schedule to register again for `exe`, or null to leave the task alone (another copy).
+ */
+export function legacyTaskPlan(info: ScheduledTaskInfo, exe: string): ScheduleConfig | null {
+  if (!info.config || !info.command || (info.args ?? '').trim() !== SCHEDULED_FLAG) return null;
+  if (dirOf(info.command) !== dirOf(exe)) return null;
+  return ['blazma cyber.exe', fileOf(exe)].includes(fileOf(info.command)) ? info.config : null;
 }

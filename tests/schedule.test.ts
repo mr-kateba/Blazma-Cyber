@@ -13,7 +13,7 @@ vi.mock('electron', () => ({
   },
 }));
 
-import { buildTaskXml, parseTaskXml, sanitizeSchedule, SCHEDULED_FLAG, taskMatches } from '../src/core/schedule';
+import { buildTaskXml, legacyTaskPlan, parseTaskXml, sanitizeSchedule, SCHEDULED_FLAG, taskMatches } from '../src/core/schedule';
 import { ScheduledRun } from '../src/main/scheduled-run';
 import { scheduleStatus } from '../src/main/services/schedule';
 
@@ -89,5 +89,20 @@ describe('scheduled run', () => {
     // A checkup the user starts by hand afterwards sends nothing.
     run.finished({ at: 'y', verdict: 'ok', areas: [] }, t);
     expect(shown).toHaveLength(1);
+  });
+});
+
+describe('scheduled task moved from Blazma Cyber', () => {
+  const dir = 'C:\\Users\\u\\AppData\\Local\\Programs\\Blazma Cyber';
+  const NEW = `${dir}\\Nakhla Cyber.exe`;
+  const cfg = { frequency: 'weekly' as const, day: 3 as const, time: '20:15' };
+  it('re-registers the old task for the upgraded program in the same folder', () => {
+    const old = parseTaskXml(buildTaskXml(cfg, `${dir}\\Blazma Cyber.exe`, day));
+    expect(legacyTaskPlan(old, NEW)).toEqual(cfg);
+  });
+  it('leaves tasks of other copies or edited tasks alone', () => {
+    expect(legacyTaskPlan(parseTaskXml(buildTaskXml(cfg, 'D:\\Portable\\Blazma Cyber.exe', day)), NEW)).toBeNull();
+    expect(legacyTaskPlan({ config: null, command: `${dir}\\Blazma Cyber.exe`, args: SCHEDULED_FLAG }, NEW)).toBeNull();
+    expect(legacyTaskPlan({ config: cfg, command: `${dir}\\other.exe`, args: SCHEDULED_FLAG }, NEW)).toBeNull();
   });
 });

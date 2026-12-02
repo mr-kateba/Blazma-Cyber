@@ -47,7 +47,7 @@ export interface Settings {
   capaOnAnalyze: boolean;
   /** Run the bundled Detect It Easy (compiler / packer identification) in File Analyzer. */
   dieOnAnalyze: boolean;
-  /** While Blazma is open, analyze new downloads statically (opt-in). */
+  /** While Nakhla is open, analyze new downloads statically (opt-in). */
   watchDownloads: boolean;
 }
 
@@ -202,7 +202,7 @@ export interface YaraRuleFile {
   id: string;
   name: string;
   enabled: boolean;
-  /** pack = a rule set shipped with Blazma (read-only; can be disabled, not deleted). */
+  /** pack = a rule set shipped with Nakhla (read-only; can be disabled, not deleted). */
   origin: 'builtin' | 'custom' | 'imported' | 'pack';
   createdAt: string;
   sizeBytes: number;
@@ -213,7 +213,7 @@ export interface YaraRuleFile {
 
 export interface YaraEngineInfo {
   available: boolean;
-  /** true when this is the YARA-X shipped with Blazma (verified at build time). */
+  /** true when this is the YARA-X shipped with Nakhla (verified at build time). */
   bundled?: boolean;
   path?: string;
   version?: string;
@@ -786,8 +786,8 @@ export interface ScheduleStatus {
   supported: boolean;
   /** i18n error code when not supported (unsupported_platform, schedule_dev_build). */
   reason?: string;
-  /** none = no task; other_copy = it starts a different Blazma (moved/portable copy); edited = changed
-   *  outside Blazma; disabled = turned off in Task Scheduler. */
+  /** none = no task; other_copy = it starts a different Nakhla (moved/portable copy); edited = changed
+   *  outside Nakhla; disabled = turned off in Task Scheduler. */
   state: 'none' | 'ok' | 'other_copy' | 'edited' | 'disabled';
   config: import('../core/schedule').ScheduleConfig | null;
   nextRun: string | null;
@@ -815,7 +815,7 @@ export interface PersistenceItem {
   command: string;
   location: string | null;
   flags: string[]; // i18n keys under hunt.flag.*
-  /** Blazma's own scheduled-checkup task (exact path, name and program). */
+  /** Nakhla's own scheduled-checkup task (exact path, name and program). */
   own?: boolean;
 }
 
@@ -899,7 +899,7 @@ export interface BlazmaApi {
     pick(): Promise<string | null>;
     analyzeFile(path: string): Promise<Result<EmailAnalysis & { token: string; format: 'eml' | 'msg' }>>;
     analyzeText(source: string): Promise<Result<EmailAnalysis & { token: string; format: 'eml' | 'msg' }>>;
-    /** Writes attachment #index to Blazma's temp folder (non-executable name) for File Analyzer. */
+    /** Writes attachment #index to Nakhla's temp folder (non-executable name) for File Analyzer. */
     extractAttachment(token: string, index: number): Promise<Result<string>>;
   };
   password: {
@@ -930,7 +930,7 @@ export interface BlazmaApi {
     save(summary: { areas: Array<{ area: string; state: string; count: number }> }): Promise<Result<import('../core/checkup').CheckupSummary>>;
     /** Saves the checkup (states and counts only) as an HTML or PDF report in the Reports list. */
     report(input: import('../core/checkup-report').CheckupReportInput, language: 'ar' | 'en', format: 'html' | 'pdf'): Promise<Result<ReportRecord>>;
-    /** True once when Blazma was started (or woken) by the scheduled task to run the checkup. */
+    /** True once when Nakhla was started (or woken) by the scheduled task to run the checkup. */
     takeScheduled(): Promise<Result<boolean>>;
     onScheduled(cb: () => void): () => void;
     schedule(): Promise<Result<ScheduleStatus>>;

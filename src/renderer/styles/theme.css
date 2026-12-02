@@ -1,12 +1,12 @@
 /*
- * Blazma Cyber design system.
+ * Nakhla Cyber design system.
  * RULE: use logical properties (inline-start/end, padding-inline, inset-inline...) instead of
  * left/right so the whole UI mirrors correctly in Arabic (RTL). Physical left/right is only
  * allowed for things that are physically fixed (e.g. native window controls).
  */
 
 /*
- * Colors are the Blazma family's (the same as Blazma Get, Boost, Crosshair, AI and NT): graphite
+ * Colors are the Nakhla family's (the same as Nakhla Get, Boost, Crosshair, AI and NT): graphite
  * surfaces, an #FF6D00 accent and the #FFB300 -> #FF3D00 logo gradient.
  */
 :root {
@@ -1467,7 +1467,7 @@ table.data tbody tr:hover td {
   letter-spacing: -0.01em;
 }
 
-/* Sidebar items that open something outside Blazma (e.g. the Windows terminal) */
+/* Sidebar items that open something outside Nakhla (e.g. the Windows terminal) */
 .nav-external {
   margin-inline-start: 2px;
   opacity: 0.55;
