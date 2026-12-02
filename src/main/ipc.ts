@@ -1,7 +1,6 @@
 import { app, clipboard, dialog, ipcMain, Notification, safeStorage, shell, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
 import { rmSync, mkdirSync } from 'node:fs';
 import type { ClearTarget, Result } from '../shared/api';
-import { identifyHash } from '../core/hash-id';
 import { NetworkGate, OfflineModeError } from '../core/network-gate';
 import { isIP } from '../core/validation';
 import { AnalysisError, analyzeFile, hashFile, hashText, type AnalysisEngines } from './services/file-analysis';
@@ -10,26 +9,19 @@ import { QuarantineError, QuarantineService } from './services/quarantine';
 import { DefenderError, findMpCmdRun, getThreatHistory, runDefenderScan } from './services/defender';
 import { YaraError, YaraService } from './services/yara';
 import { IntelError, IntelService } from './services/intel';
-import { OsintService } from './services/osint';
 import { WifiError, wifiReport } from './services/wifi';
-import { NmapError, nmapInfo, parseNmapRequest, runNmap } from './services/nmap';
 import { FimError, FimService, fimPresets } from './services/fim';
 import { DeviceWatchService } from './services/device-watch';
 import { sanitizeCheckupSummary } from '../core/checkup';
-import { TrafficError, analyzeFile as analyzeCapture, captureEnvironment, captureInterfaces, liveCapture, openInWireshark, parseLiveOptions } from './services/traffic';
-import { accountProfileUrl, accountSiteCounts, checkUsernameAccounts } from './services/username-accounts';
 import { bundledEngine, bundledRulePack } from './services/bundled';
 import { runCapa, runDie } from './services/static-engines';
 import { analyzeEmailFile, analyzeEmailText, EmailError, extractAttachment } from './services/email';
 import { checkQrImage, MAX_QR_IMAGE_BYTES, QrError, readQrImage } from './services/qr';
-import { openTerminal, TerminalError } from './services/terminal';
 import { systemFetch } from './services/net-fetch';
 import { checkPwnedPassword, PwnedError } from './services/pwned';
 import { deviceSecurity, DeviceSecurityError, openSettingsPage } from './services/device-security';
 import { tamperChecks } from './services/tamper';
 import { auditExtensions } from './services/extensions';
-import { EventHuntError, parseOptions, parseSource, runEventHunt } from './services/event-hunt';
-import { MemoryScanError, runMemoryScan } from './services/memory-scan';
 import { checkForUpdates, lastReleaseUrl, UpdateError } from './services/updates';
 import { DownloadsWatcher } from './services/downloads-watch';
 import { createTranslator, type Dict } from '../core/i18n';
@@ -38,11 +30,7 @@ import arDict from '../../locales/ar.json';
 import { externalLinkHost } from '../core/intel';
 import * as forensics from './services/forensics';
 import { NetToolsError, NetToolsService } from './services/nettools';
-import { RecoveryError, RecoveryService, detectFileEncryption } from './services/recovery';
-import { CaseError, CaseService } from './services/cases';
 import { ReportError, ReportService } from './services/reports';
-import { HuntService } from './services/hunt';
-import type { RecoveryEngineKind } from '../shared/api';
 import type { DefenderScanKind } from '../shared/api';
 import { validateAbsolutePath } from '../core/validation';
 import { basename } from 'node:path';
@@ -53,8 +41,6 @@ import { SecretStore, isApiKeyService } from './services/secrets';
 import { SettingsService } from './services/settings';
 import { applyWindowTheme } from './window-theme';
 import { logger, setLogLevel } from './services/logger';
-import { ThroughputMonitor } from './services/throughput';
-import { WordlistError, WordlistService } from './services/wordlists';
 import { removeSchedule, ScheduleError, scheduleStatus, setSchedule } from './services/schedule';
 import { sanitizeSchedule } from '../core/schedule';
 import type { ScheduledRun } from './scheduled-run';
@@ -68,7 +54,7 @@ function fail(error: string, detail?: string): Result<never> {
 }
 
 function errorCode(e: unknown): string {
-  if (e instanceof AnalysisError || e instanceof QuarantineError || e instanceof DefenderError || e instanceof YaraError || e instanceof IntelError || e instanceof forensics.ForensicsError || e instanceof NetToolsError || e instanceof RecoveryError || e instanceof CaseError || e instanceof ReportError || e instanceof TerminalError || e instanceof DeviceSecurityError || e instanceof EmailError || e instanceof PwnedError || e instanceof EventHuntError || e instanceof MemoryScanError || e instanceof UpdateError || e instanceof WifiError || e instanceof TrafficError || e instanceof NmapError || e instanceof FimError || e instanceof QrError || e instanceof ScheduleError || e instanceof WordlistError) return e.code;
+  if (e instanceof AnalysisError || e instanceof QuarantineError || e instanceof DefenderError || e instanceof YaraError || e instanceof IntelError || e instanceof forensics.ForensicsError || e instanceof NetToolsError || e instanceof ReportError || e instanceof DeviceSecurityError || e instanceof EmailError || e instanceof PwnedError || e instanceof UpdateError || e instanceof WifiError || e instanceof FimError || e instanceof QrError || e instanceof ScheduleError) return e.code;
   if (e instanceof OfflineModeError) return 'offline_mode';
   return 'internal_error';
 }
@@ -89,13 +75,9 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
   const tasks = new Map<string, AbortController>();
   const quarantine = new QuarantineService();
   const intel = new IntelService({ gate, secret: (svc) => secrets.get(svc) });
-  const osint = new OsintService({ intel, gate, openExternal: (url) => shell.openExternal(url) });
   const net = new NetToolsService(gate);
   const deviceWatch = new DeviceWatchService();
-  const cases = new CaseService();
   const reports = new ReportService();
-  const recovery = new RecoveryService((kind) => (kind === 'john' ? settings.get().johnPath : settings.get().hashcatPath));
-  const engineKind = (v: unknown): RecoveryEngineKind => { if (v !== 'john' && v !== 'hashcat') throw new RecoveryError('invalid_input'); return v; };
   const yara = new YaraService(() => settings.get().yaraPath, {
     exe: () => bundledEngine('yara-x')?.path ?? null,
     packs: () => {
@@ -103,7 +85,6 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
       return p ? [{ id: 'pack-reversinglabs', name: 'ReversingLabs — 1240 rules (MIT)', path: p }] : [];
     },
   });
-  const hunt = new HuntService(cases, history, quarantine, yara);
 
   /** Engines used by File Analyzer, according to settings and platform. */
   const analysisEngines = (): AnalysisEngines => {
@@ -220,16 +201,11 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
     return { ok: true, data: true };
   });
   handle('app:bundledEngines', () =>
-    (['yara-x', 'capa', 'die', 'hayabusa', 'hollows-hunter'] as const).flatMap((id) => {
+    (['yara-x', 'capa', 'die'] as const).flatMap((id) => {
       const e = bundledEngine(id);
       return e ? [{ id, name: e.name, version: e.version, license: e.license }] : [];
     }),
   );
-  handle('app:openTerminal', async () => {
-    const kind = await openTerminal();
-    logger.info('terminal_opened', { kind });
-    return { ok: true, data: kind };
-  });
   handle('app:openDataFolder', async () => {
     const err = await shell.openPath(dataDir());
     return err ? fail('open_failed') : { ok: true, data: true };
@@ -248,9 +224,6 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
 
   handle('system:snapshot', async () => ({ ok: true, data: await getSystemSnapshot() }));
   handle('system:security', async () => ({ ok: true, data: (await getWindowsFacts()).security }));
-  const throughput = new ThroughputMonitor();
-  app.on('before-quit', () => throughput.stop());
-  handle('system:throughput', () => ({ ok: true, data: throughput.status() }));
   handle('downloads:state', () => ({ ok: true, data: downloads.state() }));
   handle('extensions:audit', async () => ({ ok: true, data: await auditExtensions() }));
   handle('device:tamper', async () => ({ ok: true, data: await tamperChecks() }));
@@ -294,17 +267,6 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
     if (typeof taskId === 'string') tasks.get(taskId)?.abort();
   });
 
-  handle('hashlab:hashText', (text: unknown) => {
-    if (typeof text !== 'string' || text.length > MAX_TEXT) return fail('invalid_input');
-    // Text content is never stored in history: only the fact that a hash was computed.
-    history.record({ kind: 'hash_text', subject: '—', summaryKey: 'activity.summary.hashed_text' });
-    return { ok: true, data: hashText(text) };
-  });
-  handle('hashlab:identify', (value: unknown) => {
-    if (typeof value !== 'string' || value.length > 4096) return fail('invalid_input');
-    return { ok: true, data: identifyHash(value) };
-  });
-
   handle('privacy:networkActivity', () => history.network.list());
   handle('privacy:clear', async (target: unknown) => {
     const t = target as ClearTarget;
@@ -327,9 +289,6 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
         break;
       case 'reports':
         await reports.clearAll();
-        break;
-      case 'cases':
-        cases.clearAll();
         break;
       case 'temp': {
         const dir = subDir('temp');
@@ -536,47 +495,6 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
   // ---- Password leak check (k-anonymity; the password is never logged or recorded in history) ----
   handle('password:checkPwned', async (password: unknown) => ({ ok: true, data: await checkPwnedPassword(gate, password) }));
 
-  // ---- OSINT ----
-  handle('osint:lookup', async (type: unknown, value: unknown, options: unknown) => {
-    const o = (options ?? {}) as Record<string, unknown>;
-    const r = await osint.lookup(type, value, { ct: o.ct === true, wayback: o.wayback === true, github: o.github === true, emailDns: o.emailDns === true });
-    history.record({ kind: 'osint_lookup', subject: r.value.slice(0, 80), summaryKey: 'activity.summary.looked_up' });
-    return { ok: true, data: r };
-  });
-  handle('osint:openPivot', async (type: unknown, value: unknown, pivotId: unknown) => {
-    await osint.openPivot(type, value, pivotId);
-    return { ok: true, data: undefined };
-  });
-  handle('osint:accountSites', () => ({ ok: true, data: accountSiteCounts() }));
-  handle('osint:accounts', (username: unknown, groups: unknown, taskId: unknown) =>
-    runTask(taskId, async (signal) => {
-      const r = await checkUsernameAccounts(gate, username, groups, signal, (done, total) =>
-        progress(taskId as string)({ processedBytes: done, totalBytes: total, stage: 'scanning' }),
-      );
-      history.record({ kind: 'osint_lookup', subject: r.username, summaryKey: 'activity.summary.looked_up' });
-      return r;
-    }),
-  );
-  handle('osint:openAccount', async (username: unknown, siteId: unknown) => {
-    // The URL is re-derived here from (username, site id): the renderer never passes a URL to open.
-    const { url, site } = accountProfileUrl(username, siteId);
-    await gate.run({ module: 'osint', service: `browser:accounts:${site.id}`, host: new URL(url).host, dataKind: 'privacy.data.username' }, () => shell.openExternal(url));
-    return { ok: true, data: undefined };
-  });
-
-  // ---- Nmap (user-installed; own networks only, after authorization) ----
-  handle('nmap:info', async () => ({ ok: true, data: await nmapInfo() }));
-  handle('nmap:targets', () => ({ ok: true, data: net.localSubnets() }));
-  handle('nmap:scan', (target: unknown, profile: unknown, authorized: unknown, taskId: unknown) => {
-    const req = parseNmapRequest(target, profile, authorized, net.localSubnets().map((s) => s.cidr));
-    return runTask(taskId, async (signal) => {
-      const r = await runNmap(req.target, req.profile, signal, (pct) => progress(taskId as string)({ processedBytes: Math.round(pct * 10), totalBytes: 1000, stage: 'scanning' }));
-      history.record({ kind: 'nmap_scan', subject: `${req.target} (${req.profile})`, summaryKey: 'activity.summary.nmap_scanned' });
-      logger.security('nmap_scan', { target: req.target, profile: req.profile, hostsUp: r.run.hostsUp, findings: r.findings.length });
-      return r;
-    });
-  });
-
   // ---- Full checkup: only the summary (states + counts) is remembered ----
   handle('checkup:last', () => ({ ok: true, data: history.lastCheckup() }));
   handle('checkup:report', async (input: unknown, language: unknown, format: unknown) => {
@@ -643,51 +561,10 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
     return { ok: true, data: true };
   });
 
-  // ---- Network traffic (observe only) ----
-  // Paths the renderer may hand back to "open in Wireshark": files the user picked in our dialog or
-  // captures Blazma kept. Anything else is refused (the renderer is untrusted).
-  const trafficPaths = new Set<string>();
-  handle('traffic:environment', () => ({ ok: true, data: captureEnvironment() }));
-  handle('traffic:interfaces', async () => ({ ok: true, data: await captureInterfaces() }));
-  handle('traffic:pickFile', async () => {
-    const win = getWindow();
-    const opts = { properties: ['openFile' as const], filters: [{ name: 'Packet capture', extensions: ['pcapng', 'pcap', 'cap'] }] };
-    const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
-    const path = r.canceled ? null : (r.filePaths[0] ?? null);
-    if (path) trafficPaths.add(path);
-    return path;
-  });
-  handle('traffic:analyzeFile', (path: unknown, taskId: unknown) =>
-    runTask(taskId, async (signal) => {
-      const r = await analyzeCapture(path, signal, (done, total) => progress(taskId as string)({ processedBytes: done, totalBytes: total, stage: 'analyzing' }));
-      history.record({ kind: 'traffic_analysis', subject: r.source.name ?? 'capture', summaryKey: 'activity.summary.traffic_analyzed' });
-      return r;
-    }),
-  );
-  handle('traffic:capture', (options: unknown, taskId: unknown) => {
-    const opts = parseLiveOptions(options);
-    return runTask(taskId, async (signal) => {
-      const r = await liveCapture(opts, signal, (done, total) => progress(taskId as string)({ processedBytes: done, totalBytes: total, stage: 'scanning' }));
-      if (r.source.keptPath) trafficPaths.add(r.source.keptPath);
-      history.record({ kind: 'traffic_analysis', subject: `${opts.backend} ${opts.seconds}s`, summaryKey: 'activity.summary.traffic_captured' });
-      logger.security('traffic_capture', { backend: opts.backend, seconds: opts.seconds, packets: r.report.packets, kept: !!r.source.keptPath });
-      return r;
-    });
-  });
-  handle('traffic:openInWireshark', async (path: unknown) => {
-    if (typeof path !== 'string' || !trafficPaths.has(path)) return fail('invalid_input');
-    await openInWireshark(path);
-    return { ok: true, data: true };
-  });
-  handle('traffic:openCapturesFolder', async () => {
-    const err = await shell.openPath(subDir('captures'));
-    return err ? fail('open_failed') : { ok: true, data: true };
-  });
-
   // ---- Forensics (read-only) ----
   const COLLECTORS = {
     processes: forensics.processes, connections: forensics.connections, services: forensics.services, drivers: forensics.drivers,
-    startup: forensics.startup, tasks: forensics.tasks, users: forensics.users, software: forensics.software, usb: forensics.usb,
+    startup: forensics.startup, tasks: forensics.tasks, users: forensics.users, software: forensics.software,
   } as const;
   handle('forensics:collect', async (module: unknown) => {
     if (typeof module !== 'string' || !(module in COLLECTORS)) return fail('invalid_input');
@@ -695,13 +572,7 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
     history.record({ kind: 'forensics', subject: module, summaryKey: 'activity.summary.collected' });
     return { ok: true, data: r };
   });
-  handle('forensics:events', async (log: unknown, levels: unknown, max: unknown) => ({ ok: true, data: await forensics.events(log, levels, max) }));
   handle('forensics:signatures', (paths: unknown, taskId: unknown) => runTask(taskId, () => forensics.signatures(paths)));
-  handle('forensics:psHistory', async () => {
-    // Sensitive: may contain secrets typed on the command line. Returned to the UI only; never logged.
-    logger.security('ps_history_viewed');
-    return { ok: true, data: await forensics.powershellHistory() };
-  });
 
   // ---- Network Toolkit ----
   handle('net:ping', (target: unknown, count: unknown, taskId: unknown) => runTask(taskId, (signal) => net.ping(target, count, signal)));
@@ -749,35 +620,7 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
     }),
   );
 
-  // ---- Investigations: cases, reports, threat hunting ----
-  const caseOk = (c: unknown) => ({ ok: true as const, data: c });
-  handle('cases:list', () => caseOk(cases.list()));
-  handle('cases:get', (id: unknown) => caseOk(cases.get(id)));
-  handle('cases:create', (name: unknown, desc: unknown, tags: unknown) => {
-    const c = cases.create(name, desc, tags);
-    logger.info('case_created', { id: c.id });
-    return caseOk(c);
-  });
-  handle('cases:update', (id: unknown, patch: unknown) => caseOk(cases.update(id, patch)));
-  handle('cases:remove', (id: unknown) => {
-    cases.remove(id);
-    logger.security('case_deleted', { id });
-    return { ok: true, data: true };
-  });
-  handle('cases:addEvidence', (id: unknown, ev: unknown) => caseOk(cases.addEvidence(id, ev)));
-  handle('cases:removeEvidence', (id: unknown, evId: unknown) => caseOk(cases.removeEvidence(id, evId)));
-  handle('cases:addNote', (id: unknown, text: unknown) => caseOk(cases.addNote(id, text)));
-  handle('cases:updateNote', (id: unknown, noteId: unknown, text: unknown) => caseOk(cases.updateNote(id, noteId, text)));
-  handle('cases:removeNote', (id: unknown, noteId: unknown) => caseOk(cases.removeNote(id, noteId)));
-  handle('cases:addEvent', (id: unknown, title: unknown, detail: unknown, time: unknown) => caseOk(cases.addEvent(id, title, detail, time)));
-  handle('cases:verifyCustody', (id: unknown) => caseOk(cases.verifyCustody(id)));
-
-  handle('reports:generate', async (caseId: unknown, options: unknown) => {
-    const rec = await reports.generate(cases.get(caseId), options);
-    if (rec.sha256) cases.recordExport(rec.caseId, rec.format, rec.sha256);
-    logger.info('report_generated', { caseId: rec.caseId, format: rec.format, language: rec.language });
-    return { ok: true, data: rec };
-  });
+  // ---- Saved reports ----
   handle('reports:list', () => ({ ok: true, data: reports.list() }));
   handle('reports:open', async (id: unknown) => {
     await reports.open(id);
@@ -791,93 +634,6 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
     await reports.remove(id);
     return { ok: true, data: true };
   });
-
-  handle('hunt:search', (query: unknown, taskId: unknown) => runTask(taskId, () => hunt.search(query)));
-  handle('hunt:persistence', async () => ({ ok: true, data: await hunt.persistence() }));
-  handle('memory:engine', () => {
-    const e = bundledEngine('hollows-hunter');
-    return { available: !!e, version: e?.version ?? null };
-  });
-  handle('memory:scan', (taskId: unknown) => {
-    const exe = bundledEngine('hollows-hunter')?.path;
-    if (!exe) return fail(process.platform === 'win32' ? 'engine_not_bundled' : 'unsupported_platform');
-    return runTask(taskId, async (signal) => {
-      const r = await runMemoryScan(exe, signal);
-      history.record({ kind: 'memory_scan', subject: String(r.scanned ?? '?'), summaryKey: r.suspicious.length ? 'activity.summary.memory_suspicious' : 'activity.summary.memory_clean' });
-      logger.info('memory_scan', { scanned: r.scanned, suspicious: r.suspicious.length, ms: r.durationMs });
-      return r;
-    });
-  });
-  handle('hunt:eventEngine', () => {
-    const e = bundledEngine('hayabusa');
-    return { available: !!e, version: e?.version ?? null };
-  });
-  handle('hunt:pickEvents', async (kind: unknown) => {
-    const win = getWindow();
-    const opts = kind === 'dir'
-      ? { properties: ['openDirectory' as const] }
-      : { properties: ['openFile' as const], filters: [{ name: 'Windows event log', extensions: ['evtx'] }] };
-    const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
-    return r.canceled ? null : (r.filePaths[0] ?? null);
-  });
-  handle('hunt:events', async (source: unknown, options: unknown, taskId: unknown) => {
-    const exe = bundledEngine('hayabusa')?.path;
-    if (!exe) return fail('engine_not_bundled');
-    const src = await parseSource(source);
-    const opts = parseOptions(options);
-    return runTask(taskId, async (signal) => {
-      const r = await runEventHunt(exe, src, opts, signal);
-      history.record({ kind: 'event_hunt', subject: src.kind === 'live' ? 'Windows' : basename(src.path), summaryKey: 'activity.summary.event_hunt' });
-      logger.info('event_hunt', { source: src.kind, total: r.total, critical: r.byLevel.critical, high: r.byLevel.high, ms: r.durationMs });
-      return r;
-    });
-  });
-
-  // ---- Password Recovery (authorized, local; results never logged) ----
-  handle('recovery:detect', async (path: unknown) => ({ ok: true, data: await detectFileEncryption(path) }));
-  handle('recovery:engine', (kind: unknown) => recovery.engine(engineKind(kind)));
-  handle('recovery:pickEngine', async (kind: unknown) => {
-    const k = engineKind(kind);
-    const win = getWindow();
-    const opts = { properties: ['openFile' as const] };
-    const pick = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
-    if (pick.canceled || !pick.filePaths[0]) return { ok: true, data: null };
-    const prev = k === 'john' ? settings.get().johnPath : settings.get().hashcatPath;
-    settings.update(k === 'john' ? { johnPath: pick.filePaths[0] } : { hashcatPath: pick.filePaths[0] });
-    const info = await recovery.engine(k);
-    if (!info.available) {
-      settings.update(k === 'john' ? { johnPath: prev } : { hashcatPath: prev });
-      return fail('engine_check_failed');
-    }
-    logger.security('recovery_engine_configured', { engine: k, version: info.version });
-    return { ok: true, data: info };
-  });
-  handle('recovery:clearEngine', (kind: unknown) => {
-    const k = engineKind(kind);
-    settings.update(k === 'john' ? { johnPath: null } : { hashcatPath: null });
-    return { ok: true, data: true };
-  });
-  const wordlists = new WordlistService(() => settings.get().johnPath);
-  handle('recovery:wordlists', async () => ({ ok: true, data: await wordlists.list() }));
-  handle('recovery:addWordlist', async () => {
-    const win = getWindow();
-    const opts = { properties: ['openFile' as const] };
-    const pick = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
-    if (pick.canceled || !pick.filePaths[0]) return { ok: true, data: null };
-    return { ok: true, data: await wordlists.add(pick.filePaths[0]) };
-  });
-  handle('recovery:removeWordlist', async (id: unknown) => ({ ok: true, data: await wordlists.remove(id) }));
-  handle('recovery:start', async (kind: unknown, target: unknown, mode: unknown, performance: unknown, authorized: unknown) => {
-    const info = await recovery.start(engineKind(kind), target, mode, performance, authorized === true, (id, ev) => {
-      // Progress/done events go to the window only. The recovered password is NOT logged here.
-      getWindow()?.webContents.send('recovery:event', { id, ...ev });
-    });
-    // Log only that a session started, its engine and mode — never the target contents or any result.
-    logger.security('recovery_started', { id: info.id, engine: kind, mode: (mode as { type?: string })?.type });
-    return { ok: true, data: info };
-  });
-  handle('recovery:stop', (id: unknown) => recovery.stop(id));
-  handle('recovery:setPaused', (id: unknown, paused: unknown) => recovery.setPaused(id, paused === true));
 
   handle('secrets:status', () => secrets.status());
   handle('secrets:set', (service: unknown, value: unknown) => {

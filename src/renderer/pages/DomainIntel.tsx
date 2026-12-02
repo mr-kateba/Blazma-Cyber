@@ -4,7 +4,6 @@ import { REPUTATION_FOR_KIND, type DomainLookupOptions, type DomainLookupResult,
 import { isDomain } from '../../core/validation';
 import { Badge, Card, DataTable, ErrorState, IconTile, Ltr, Notice, Progress } from '../components/ui';
 import { hasRepKey, KV, OfflineBanner, OptionPills, ReputationCard, SourcesTable, useKeyStatus } from '../components/intel';
-import { AddToCase } from '../components/AddToCase';
 import { useApp } from '../components/AppContext';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatDateTime } from '../format';
@@ -98,7 +97,6 @@ export function DomainIntel() {
                 {r.input.trim().toLowerCase() !== r.domain && <div className="small dim"><Ltr mono>{r.input}</Ltr></div>}
               </div>
               <span className="spacer" />
-              <AddToCase items={[{ kind: 'domain', value: r.domain, source: 'domainIntel', details: { registrar: r.rdap?.registrar ?? null, created: r.rdap?.created ?? null, expires: r.rdap?.expires ?? null, tlsIssuer: r.tls?.issuer ?? null, spf: !!r.dns?.spf, dmarc: !!r.dns?.dmarc } }]} />
             </div>
 
             <LinkSummaryCard r={r} />

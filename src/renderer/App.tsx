@@ -10,7 +10,7 @@ import type { PageId } from './nav';
 const START: Record<Settings['startPage'], PageId> = {
   dashboard: 'dashboard',
   'file-analyzer': 'file-analyzer',
-  'hash-lab': 'hash-lab',
+  checkup: 'checkup',
   privacy: 'privacy',
 };
 

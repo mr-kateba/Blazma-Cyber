@@ -14,13 +14,13 @@ import { deviceSecurity } from '../src/main/services/device-security';
 import { tamperChecks } from '../src/main/services/tamper';
 import { auditExtensions } from '../src/main/services/extensions';
 import { runCapa, runDie } from '../src/main/services/static-engines';
-import { runEventHunt } from '../src/main/services/event-hunt';
-import { runMemoryScan } from '../src/main/services/memory-scan';
 import { execFileSync } from 'node:child_process';
 import { YaraService } from '../src/main/services/yara';
 import { readdirSync, readFileSync, copyFileSync } from 'node:fs';
 
-const WIN = process.platform === 'win32';
+// Real-system tests (Defender scan, Task Scheduler, PowerShell probes) run only when asked:
+// set NAKHLA_WIN_INTEGRATION=1. A plain `npm run check` never touches the machine.
+const WIN = process.platform === 'win32' && process.env.NAKHLA_WIN_INTEGRATION === '1';
 const SYS = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32');
 
 describe.runIf(WIN)('Windows integration (real PowerShell / Defender / Authenticode)', () => {
@@ -188,69 +188,6 @@ describe.runIf(WIN && manifest)('Bundled engines on real Windows programs', () =
   }, 900_000);
 });
 
-describe.runIf(WIN && manifest?.hayabusa)('Hayabusa on real Windows event logs', () => {
-  beforeAll(() => {
-    process.env.BLAZMA_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'blazma-hb-'));
-  });
-
-  it('analyzes an exported .evtx file (unelevated path)', async () => {
-    const out = join(mkdtempSync(join(tmpdir(), 'blazma-evtx-')), 'System.evtx');
-    execFileSync(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'wevtutil.exe'), ['epl', 'System', out]);
-    const r = await runEventHunt(exe('hayabusa')!, { kind: 'file', path: out }, { minLevel: 'low', days: null }, new AbortController().signal);
-    console.log('Hayabusa (exported System log):', JSON.stringify({ total: r.total, byLevel: r.byLevel, rules: r.topRules.slice(0, 8).map((x) => `${x.level}:${x.rule}`), ms: r.durationMs }));
-    expect(r.source.kind).toBe('file');
-  }, 600_000);
-
-  it('scans this computer through the elevated path (the runner is already an administrator)', async () => {
-    const r = await runEventHunt(exe('hayabusa')!, { kind: 'live' }, { minLevel: 'medium', days: 1 }, new AbortController().signal);
-    console.log('Hayabusa (live, last day):', JSON.stringify({ total: r.total, byLevel: r.byLevel, rules: r.topRules.slice(0, 8).map((x) => `${x.level}:${x.rule}`), ms: r.durationMs }));
-    expect(r.source.kind).toBe('live');
-  }, 900_000);
-});
-
-describe.runIf(WIN && manifest?.['hollows-hunter'])('HollowsHunter on real running processes', () => {
-  it('scans the memory of running programs (read-only, no dumps)', async () => {
-    process.env.BLAZMA_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'blazma-hh-'));
-    const r = await runMemoryScan(exe('hollows-hunter')!, new AbortController().signal);
-    console.log('HollowsHunter:', JSON.stringify({ scanned: r.scanned, failed: r.failed, suspicious: r.suspicious.map((p) => `${p.name}:${p.severity}:${JSON.stringify(p.indicators)}`), ms: r.durationMs }));
-    expect(r.scanned).toBeGreaterThan(0);
-  }, 900_000);
-});
-
-describe.runIf(WIN)('Network traffic capture on real Windows (pktmon)', () => {
-  it('captures through the elevated pktmon path and reads the pcapng it produces', async () => {
-    process.env.BLAZMA_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'blazma-cap-'));
-    const { captureEnvironment, liveCapture } = await import('../src/main/services/traffic');
-    const env = captureEnvironment();
-    console.log('Capture environment:', JSON.stringify(env));
-    expect(env.pktmon).toBe(true);
-    const r = await liveCapture({ seconds: 15, backend: 'pktmon', iface: null, keep: true }, new AbortController().signal);
-    const rep = r.report;
-    console.log('pktmon capture:', JSON.stringify({
-      packets: rep.packets, bytes: rep.bytes, unreadable: rep.unreadable, readError: r.readError, devices: rep.devices.length,
-      protocols: rep.protocols.slice(0, 8).map((p) => `${p.name}:${p.packets}`), findings: rep.findings.map((f) => f.id), ms: r.durationMs,
-    }));
-    expect(r.readError).toBeNull();
-    expect(r.source.keptPath).toBeTruthy();
-    expect(existsSync(r.source.keptPath!)).toBe(true);
-    // A CI runner always has some traffic (the Actions agent talks to GitHub).
-    expect(rep.packets).toBeGreaterThan(0);
-    expect(rep.unreadable).toBeLessThan(rep.packets);
-  }, 300_000);
-
-  it('"Stop early" really stops the elevated pktmon capture and keeps what was captured', async () => {
-    const { liveCapture } = await import('../src/main/services/traffic');
-    const ac = new AbortController();
-    setTimeout(() => ac.abort(), 6_000);
-    const t0 = Date.now();
-    const r = await liveCapture({ seconds: 60, backend: 'pktmon', iface: null, keep: false }, ac.signal);
-    const ms = Date.now() - t0;
-    console.log('pktmon stop early:', JSON.stringify({ ms, packets: r.report.packets, readError: r.readError }));
-    expect(ms).toBeLessThan(40_000);
-    expect(r.readError).toBeNull();
-  }, 180_000);
-});
-
 describe.runIf(WIN)('Wi-Fi Center on real Windows', () => {
   it('compiles the WLAN reader and returns an honest report (servers usually have no Wi-Fi)', async () => {
     process.env.BLAZMA_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'blazma-wifi-'));
@@ -311,24 +248,3 @@ describe.runIf(WIN)('Windows integration: scheduled checkup task', () => {
   }, 120000);
 });
 
-describe.runIf(WIN)('Windows integration: live network speed', () => {
-  it('samples the physical adapters through one long-lived PowerShell', async () => {
-    const { ThroughputMonitor } = await import('../src/main/services/throughput');
-    const m = new ThroughputMonitor();
-    try {
-      let s = m.status();
-      expect(s.available).toBe(true);
-      const deadline = Date.now() + 30000;
-      while (s.rx === null && Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 500));
-        s = m.status();
-      }
-      // A runner always has at least one connected adapter; rates are real, non-negative numbers.
-      expect(s.adapters.length).toBeGreaterThan(0);
-      expect(s.rx).toBeGreaterThanOrEqual(0);
-      expect(s.tx).toBeGreaterThanOrEqual(0);
-    } finally {
-      m.stop();
-    }
-  }, 60000);
-});

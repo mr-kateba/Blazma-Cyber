@@ -40,7 +40,7 @@ function General() {
         <Select<Settings['uiMode']> value={settings.uiMode} onChange={(v) => void updateSettings({ uiMode: v })} options={[{ v: 'simple', label: t('mode.simple') }, { v: 'expert', label: t('mode.expert') }]} />
       </Row>
       <Row title={t('settings.theme')}>
-        <Select<Settings['theme']> value={settings.theme} onChange={(v) => void updateSettings({ theme: v })} options={[{ v: 'system', label: t('settings.themeSystem') }, { v: 'dark', label: t('settings.themeDark') }, { v: 'midnight', label: t('settings.themeMidnight') }, { v: 'light', label: t('settings.themeLight') }]} />
+        <Select<Settings['theme']> value={settings.theme} onChange={(v) => void updateSettings({ theme: v })} options={[{ v: 'system', label: t('settings.themeSystem') }, { v: 'dark', label: t('settings.themeDark') }, { v: 'light', label: t('settings.themeLight') }]} />
       </Row>
       <Row title={t('settings.startPage')}>
         <Select<Settings['startPage']>
@@ -49,7 +49,7 @@ function General() {
           options={[
             { v: 'dashboard', label: t('nav.dashboard') },
             { v: 'file-analyzer', label: t('nav.fileAnalyzer') },
-            { v: 'hash-lab', label: t('nav.hashLab') },
+            { v: 'checkup', label: t('nav.checkup') },
             { v: 'privacy', label: t('nav.privacyCenter') },
           ]}
         />
@@ -82,7 +82,7 @@ function Privacy() {
   );
 }
 
-const SERVICES: ApiKeyService[] = ['virustotal', 'abusech', 'abuseipdb', 'shodan', 'ipinfo', 'censys'];
+const SERVICES: ApiKeyService[] = ['virustotal', 'abusech', 'abuseipdb', 'shodan', 'ipinfo'];
 
 function ApiKeys({ secure }: { secure: boolean | null }) {
   const { t } = useI18n();
@@ -97,7 +97,7 @@ function ApiKeys({ secure }: { secure: boolean | null }) {
       {SERVICES.map((s) => {
         const configured = status.data?.[s] ?? false;
         return (
-          <Row key={s} title={t(`settings.service.${s}`)} desc={s === 'censys' ? t('settings.censysNote') : s === 'ipinfo' ? t('settings.ipinfoNote') : s === 'abusech' ? t('settings.abusechNote') : undefined}>
+          <Row key={s} title={t(`settings.service.${s}`)} desc={s === 'ipinfo' ? t('settings.ipinfoNote') : s === 'abusech' ? t('settings.abusechNote') : undefined}>
             <Badge tone={configured ? 'green' : 'gray'}>{t(configured ? 'common.configured' : 'common.notConfigured')}</Badge>
             <input
               className="input mono"
@@ -191,47 +191,8 @@ function Engines() {
           </Row>
         );
       })}
-      <Row title={t('nav.eventLogs')} desc={has('hayabusa') ? `${has('hayabusa')!.name} ${has('hayabusa')!.version} · ${has('hayabusa')!.license}` : t('errors.engine_not_bundled')}>
-        <Badge tone={has('hayabusa') ? 'green' : 'gray'}>{t(has('hayabusa') ? 'settings.engineStatus.bundled' : 'settings.engineStatus.unavailable')}</Badge>
-        <button className="btn sm" onClick={() => navigate('event-logs')}>{t('settings.configure')}</button>
-      </Row>
-      <Row title={t('nav.memoryScan')} desc={has('hollows-hunter') ? `${has('hollows-hunter')!.name} ${has('hollows-hunter')!.version} · ${has('hollows-hunter')!.license}` : t('errors.engine_not_bundled')}>
-        <Badge tone={has('hollows-hunter') ? 'green' : 'gray'}>{t(has('hollows-hunter') ? 'settings.engineStatus.bundled' : 'settings.engineStatus.unavailable')}</Badge>
-        <button className="btn sm" onClick={() => navigate('memory-scan')}>{t('settings.configure')}</button>
-      </Row>
-      <RecoveryEngines />
       <p className="tiny dim" style={{ marginBottom: 0 }}>{t('settings.bundledNote')}</p>
     </Card>
-  );
-}
-
-function RecoveryEngines() {
-  const { t } = useI18n();
-  const { navigate } = useApp();
-  const [engines, setEngines] = useState<Record<'john' | 'hashcat', { available: boolean; version?: string; path?: string } | null>>({ john: null, hashcat: null });
-  useEffect(() => {
-    void window.blazma.recovery.engine('john').then((john) => setEngines((e) => ({ ...e, john })));
-    void window.blazma.recovery.engine('hashcat').then((hashcat) => setEngines((e) => ({ ...e, hashcat })));
-  }, []);
-  return (
-    <>
-      <div className="setting-row" style={{ borderTop: '1px solid var(--border)' }}>
-        <div className="setting-text">
-          <div style={{ fontWeight: 500 }}>{t('settings.recoveryEngines')}</div>
-          <div className="small dim">{t('settings.recoveryEnginesDesc')}</div>
-        </div>
-      </div>
-      {(['john', 'hashcat'] as const).map((k) => {
-        const e = engines[k];
-        const name = k === 'john' ? 'John the Ripper' : 'hashcat';
-        return (
-          <Row key={k} title={name} desc={e?.available ? e.path : undefined}>
-            {e && <Badge tone={e.available ? 'green' : 'gray'}>{e.available ? t('recovery.engineReady', { engine: name, version: e.version ?? '' }) : t('recovery.engineMissing')}</Badge>}
-            <button className="btn sm" onClick={() => navigate('password-recovery')}>{t('settings.configure')}</button>
-          </Row>
-        );
-      })}
-    </>
   );
 }
 

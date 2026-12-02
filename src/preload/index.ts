@@ -10,7 +10,6 @@ const api: BlazmaApi = {
     info: () => invoke('app:info'),
     openDataFolder: () => invoke('app:openDataFolder'),
     openLink: (url) => invoke('app:openLink', url),
-    openTerminal: () => invoke('app:openTerminal'),
     checkUpdates: () => invoke('app:checkUpdates'),
     openReleasePage: () => invoke('app:openReleasePage'),
     bundledEngines: () => invoke('app:bundledEngines'),
@@ -22,7 +21,6 @@ const api: BlazmaApi = {
   system: {
     snapshot: () => invoke('system:snapshot'),
     security: () => invoke('system:security'),
-    throughput: () => invoke('system:throughput'),
   },
   files: {
     pathForFile: (file) => webUtils.getPathForFile(file),
@@ -36,10 +34,6 @@ const api: BlazmaApi = {
       ipcRenderer.on('files:progress', listener);
       return () => ipcRenderer.removeListener('files:progress', listener);
     },
-  },
-  hashlab: {
-    hashText: (text) => invoke('hashlab:hashText', text),
-    identify: (value) => invoke('hashlab:identify', value),
   },
   privacy: {
     networkActivity: () => invoke('privacy:networkActivity'),
@@ -88,10 +82,6 @@ const api: BlazmaApi = {
   password: {
     checkPwned: (password) => invoke('password:checkPwned', password),
   },
-  memory: {
-    engine: () => invoke('memory:engine'),
-    scan: (taskId) => invoke('memory:scan', taskId),
-  },
   downloads: {
     state: () => invoke('downloads:state'),
     onState: (cb) => {
@@ -136,30 +126,9 @@ const api: BlazmaApi = {
     remove: (id) => invoke('fim:remove', id),
     resolve: (id, path) => invoke('fim:resolve', id, path),
   },
-  nmap: {
-    info: () => invoke('nmap:info'),
-    targets: () => invoke('nmap:targets'),
-    scan: (target, profile, authorized, taskId) => invoke('nmap:scan', target, profile, authorized, taskId),
-  },
   wifi: {
     report: () => invoke('wifi:report'),
     openLocationSettings: () => invoke('wifi:openLocationSettings'),
-  },
-  traffic: {
-    environment: () => invoke('traffic:environment'),
-    interfaces: () => invoke('traffic:interfaces'),
-    pickFile: () => invoke('traffic:pickFile'),
-    analyzeFile: (path, taskId) => invoke('traffic:analyzeFile', path, taskId),
-    capture: (options, taskId) => invoke('traffic:capture', options, taskId),
-    openInWireshark: (path) => invoke('traffic:openInWireshark', path),
-    openCapturesFolder: () => invoke('traffic:openCapturesFolder'),
-  },
-  osint: {
-    lookup: (type, value, options) => invoke('osint:lookup', type, value, options),
-    openPivot: (type, value, pivotId) => invoke('osint:openPivot', type, value, pivotId),
-    accountSites: () => invoke('osint:accountSites'),
-    accounts: (username, groups, taskId) => invoke('osint:accounts', username, groups, taskId),
-    openAccount: (username, siteId) => invoke('osint:openAccount', username, siteId),
   },
   intel: {
     ip: (ip, options) => invoke('intel:ip', ip, options),
@@ -168,54 +137,13 @@ const api: BlazmaApi = {
   },
   forensics: {
     collect: (module) => invoke('forensics:collect', module),
-    events: (log, levels, max) => invoke('forensics:events', log, levels, max),
     signatures: (paths, taskId) => invoke('forensics:signatures', paths, taskId),
-    powershellHistory: () => invoke('forensics:psHistory'),
-  },
-  cases: {
-    list: () => invoke('cases:list'),
-    get: (id) => invoke('cases:get', id),
-    create: (name, description, tags) => invoke('cases:create', name, description, tags),
-    update: (id, patch) => invoke('cases:update', id, patch),
-    remove: (id) => invoke('cases:remove', id),
-    addEvidence: (id, ev) => invoke('cases:addEvidence', id, ev),
-    removeEvidence: (id, evId) => invoke('cases:removeEvidence', id, evId),
-    addNote: (id, text) => invoke('cases:addNote', id, text),
-    updateNote: (id, noteId, text) => invoke('cases:updateNote', id, noteId, text),
-    removeNote: (id, noteId) => invoke('cases:removeNote', id, noteId),
-    addEvent: (id, title, detail, time) => invoke('cases:addEvent', id, title, detail, time),
-    verifyCustody: (id) => invoke('cases:verifyCustody', id),
   },
   reports: {
-    generate: (caseId, options) => invoke('reports:generate', caseId, options),
     list: () => invoke('reports:list'),
     open: (id) => invoke('reports:open', id),
     reveal: (id) => invoke('reports:reveal', id),
     remove: (id) => invoke('reports:remove', id),
-  },
-  hunt: {
-    search: (query, taskId) => invoke('hunt:search', query, taskId),
-    persistence: () => invoke('hunt:persistence'),
-    eventEngine: () => invoke('hunt:eventEngine'),
-    pickEvents: (kind) => invoke('hunt:pickEvents', kind),
-    events: (source, options, taskId) => invoke('hunt:events', source, options, taskId),
-  },
-  recovery: {
-    wordlists: () => invoke('recovery:wordlists'),
-    addWordlist: () => invoke('recovery:addWordlist'),
-    removeWordlist: (id) => invoke('recovery:removeWordlist', id),
-    detect: (path) => invoke('recovery:detect', path),
-    engine: (kind) => invoke('recovery:engine', kind),
-    pickEngine: (kind) => invoke('recovery:pickEngine', kind),
-    clearEngine: (kind) => invoke('recovery:clearEngine', kind),
-    start: (kind, target, mode, performance, authorized) => invoke('recovery:start', kind, target, mode, performance, authorized),
-    stop: (id) => invoke('recovery:stop', id),
-    setPaused: (id, paused) => invoke('recovery:setPaused', id, paused),
-    onEvent: (cb) => {
-      const listener = (_e: unknown, ev: import('../shared/api').RecoveryEventMsg) => cb(ev);
-      ipcRenderer.on('recovery:event', listener);
-      return () => ipcRenderer.removeListener('recovery:event', listener);
-    },
   },
   net: {
     ping: (target, count, taskId) => invoke('net:ping', target, count, taskId),

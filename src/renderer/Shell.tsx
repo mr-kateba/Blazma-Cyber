@@ -1,47 +1,36 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, Search, Settings as SettingsIcon, type LucideIcon } from 'lucide-react';
+import { Search, Settings as SettingsIcon, type LucideIcon } from 'lucide-react';
 import { Ltr, Skeleton } from './components/ui';
 import { classifyInput } from '../core/smart-input';
 import { Logo } from './components/Logo';
 import { useApp } from './components/AppContext';
 import { useI18n } from './i18n/I18nProvider';
-import { findItem, labelKeyFor, visibleNav, type PageId } from './nav';
+import { labelKeyFor, visibleNav, type PageId } from './nav';
 import { DownloadsOpenListener } from './components/DownloadsWatch';
 import { Dashboard } from './pages/Dashboard';
 import { APP_AUTHOR } from '../shared/api';
 
 // Every page except the dashboard is loaded on first visit (smaller startup bundle).
 const FileAnalyzer = lazy(() => import('./pages/FileAnalyzer').then((m) => ({ default: m.FileAnalyzer })));
-const HashLab = lazy(() => import('./pages/HashLab').then((m) => ({ default: m.HashLab })));
 const PrivacyCenter = lazy(() => import('./pages/PrivacyCenter').then((m) => ({ default: m.PrivacyCenter })));
 const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })));
-const PlannedModule = lazy(() => import('./pages/PlannedModule').then((m) => ({ default: m.PlannedModule })));
 const SecurityCenter = lazy(() => import('./pages/SecurityCenter').then((m) => ({ default: m.SecurityCenter })));
 const YaraScanner = lazy(() => import('./pages/YaraScanner').then((m) => ({ default: m.YaraScanner })));
 const IpIntel = lazy(() => import('./pages/IpIntel').then((m) => ({ default: m.IpIntel })));
 const DomainIntel = lazy(() => import('./pages/DomainIntel').then((m) => ({ default: m.DomainIntel })));
-const ReputationCenter = lazy(() => import('./pages/ReputationCenter').then((m) => ({ default: m.ReputationCenter })));
 const WindowsForensics = lazy(() => import('./pages/WindowsForensics').then((m) => ({ default: m.WindowsForensics })));
 const NetworkToolkit = lazy(() => import('./pages/NetworkToolkit').then((m) => ({ default: m.NetworkToolkit })));
-const PasswordRecovery = lazy(() => import('./pages/PasswordRecovery').then((m) => ({ default: m.PasswordRecovery })));
-const Cases = lazy(() => import('./pages/Cases').then((m) => ({ default: m.Cases })));
 const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })));
-const ThreatHunting = lazy(() => import('./pages/ThreatHunting').then((m) => ({ default: m.ThreatHunting })));
 const DeviceSecurity = lazy(() => import('./pages/DeviceSecurity').then((m) => ({ default: m.DeviceSecurity })));
 const EmailCheck = lazy(() => import('./pages/EmailCheck').then((m) => ({ default: m.EmailCheck })));
 const QrCheck = lazy(() => import('./pages/QrCheck').then((m) => ({ default: m.QrCheck })));
 const BrowserExtensions = lazy(() => import('./pages/BrowserExtensions').then((m) => ({ default: m.BrowserExtensions })));
-const MemoryScan = lazy(() => import('./pages/MemoryScan').then((m) => ({ default: m.MemoryScan })));
 const WifiCenter = lazy(() => import('./pages/WifiCenter').then((m) => ({ default: m.WifiCenter })));
 const StartupApps = lazy(() => import('./pages/StartupApps').then((m) => ({ default: m.StartupApps })));
 const OpenPorts = lazy(() => import('./pages/OpenPorts').then((m) => ({ default: m.OpenPorts })));
 const Checkup = lazy(() => import('./pages/Checkup').then((m) => ({ default: m.Checkup })));
 const FileIntegrity = lazy(() => import('./pages/FileIntegrity').then((m) => ({ default: m.FileIntegrity })));
-const ServiceScan = lazy(() => import('./pages/ServiceScan').then((m) => ({ default: m.ServiceScan })));
-const NetworkTraffic = lazy(() => import('./pages/NetworkTraffic').then((m) => ({ default: m.NetworkTraffic })));
-const EventLogs = lazy(() => import('./pages/EventLogs').then((m) => ({ default: m.EventLogs })));
 const PasswordCheck = lazy(() => import('./pages/PasswordCheck').then((m) => ({ default: m.PasswordCheck })));
-const Osint = lazy(() => import('./pages/Osint').then((m) => ({ default: m.Osint })));
 
 function Page({ id }: { id: PageId }) {
   switch (id) {
@@ -51,8 +40,6 @@ function Page({ id }: { id: PageId }) {
       return <DeviceSecurity />;
     case 'file-analyzer':
       return <FileAnalyzer />;
-    case 'hash-lab':
-      return <HashLab />;
     case 'privacy':
       return <PrivacyCenter />;
     case 'security-center':
@@ -71,16 +58,8 @@ function Page({ id }: { id: PageId }) {
       return <PasswordCheck />;
     case 'browser-extensions':
       return <BrowserExtensions />;
-    case 'event-logs':
-      return <EventLogs />;
-    case 'memory-scan':
-      return <MemoryScan />;
-    case 'network-traffic':
-      return <NetworkTraffic />;
     case 'wifi':
       return <WifiCenter />;
-    case 'service-scan':
-      return <ServiceScan />;
     case 'file-integrity':
       return <FileIntegrity />;
     case 'checkup':
@@ -89,22 +68,12 @@ function Page({ id }: { id: PageId }) {
       return <OpenPorts />;
     case 'startup-apps':
       return <StartupApps />;
-    case 'osint':
-      return <Osint />;
-    case 'reputation':
-      return <ReputationCenter />;
     case 'windows-forensics':
       return <WindowsForensics />;
     case 'network-toolkit':
       return <NetworkToolkit />;
-    case 'password-recovery':
-      return <PasswordRecovery />;
-    case 'cases':
-      return <Cases />;
     case 'reports':
       return <Reports />;
-    case 'threat-hunting':
-      return <ThreatHunting />;
     case 'settings-api':
       return <SettingsPage tab="apiKeys" />;
     case 'settings-engines':
@@ -113,7 +82,7 @@ function Page({ id }: { id: PageId }) {
     case 'settings-language':
       return <SettingsPage tab="general" />;
     default:
-      return <PlannedModule item={findItem(id)} />;
+      return <Dashboard />;
   }
 }
 
@@ -144,7 +113,7 @@ function TopSearch() {
     const s = q.trim().toLowerCase();
     if (!s) return [];
     const visible = visibleNav(mode).flatMap((sec) => sec.items);
-    const out: Array<{ key: string; icon: LucideIcon; label: string; hint?: string; value?: string; planned?: boolean; go: () => void }> = [];
+    const out: Array<{ key: string; icon: LucideIcon; label: string; hint?: string; value?: string; go: () => void }> = [];
     // "Paste anything": an indicator or a file path becomes direct actions on the tools that examine it.
     const m = classifyInput(q);
     if (m) {
@@ -157,13 +126,13 @@ function TopSearch() {
           label: t(`smart.action.${a.action}`),
           hint: t(`smart.kind.${m.kind}`),
           value: m.value,
-          go: () => (a.page === 'file-analyzer' ? analyzeFile(a.value) : openWith(a.page, a.value, a.mode)),
+          go: () => (a.page === 'file-analyzer' && a.mode !== 'hash' ? analyzeFile(a.value) : openWith(a.page, a.value, a.mode)),
         });
       }
     }
     for (const i of visible) {
       if (!(t(labelKeyFor(i, mode)).toLowerCase().includes(s) || i.id.includes(s))) continue;
-      out.push({ key: i.id, icon: i.icon, label: t(labelKeyFor(i, mode)), planned: !!i.planned, go: () => navigate(i.id) });
+      out.push({ key: i.id, icon: i.icon, label: t(labelKeyFor(i, mode)), go: () => navigate(i.id) });
       if (out.length >= 10) break;
     }
     return out;
@@ -216,7 +185,6 @@ function TopSearch() {
                   {r.value && <span className="search-value"><Ltr mono>{r.value}</Ltr></span>}
                 </span>
                 {r.hint && <span className="nav-soon">{r.hint}</span>}
-                {r.planned && <span className="nav-soon">{t('nav.planned')}</span>}
               </button>
             );
           })}
@@ -340,15 +308,12 @@ export function Shell() {
                   return (
                     <button
                       key={item.id}
-                      className={`nav-item ${page === item.id ? 'active' : ''} ${item.planned ? 'planned' : ''}`}
-                      title={item.planned ? t('nav.plannedTooltip', { phase: item.planned.phase }) : item.external ? t('nav.externalTooltip') : undefined}
+                      className={`nav-item ${page === item.id ? 'active' : ''}`}
                       aria-current={page === item.id ? 'page' : undefined}
                       onClick={() => navigate(item.id)}
                     >
                       <Icon size={17} strokeWidth={1.8} />
                       <span className="nav-label">{t(labelKeyFor(item, settings.uiMode))}</span>
-                      {item.planned && <span className="nav-soon">{t('nav.planned')}</span>}
-                      {item.external && <ExternalLink size={13} className="nav-external" aria-hidden="true" />}
                     </button>
                   );
                 })}
@@ -368,7 +333,7 @@ export function Shell() {
               {t(settings.uiMode === 'simple' ? 'mode.switchToExpert' : 'mode.switchToSimple')}
             </button>
             <div>
-              <span className="ltr">Blazma Cyber{version && ` v${version}`}</span>
+              <span className="ltr">Nakhla Cyber{version && ` v${version}`}</span>
             </div>
             <div>{t('app.byline', { author: APP_AUTHOR })}</div>
             <div>{t('app.footer')}</div>

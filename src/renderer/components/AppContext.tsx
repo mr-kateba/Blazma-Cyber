@@ -94,19 +94,12 @@ export function AppProvider({ settings, setSettings, initialPage, children }: {
     [setSettings, toast, t],
   );
 
-  // "Terminal" is an action, not a page: it opens the regular Windows terminal in its own window.
   const navigate = useCallback(
     (p: PageId) => {
-      if (p !== 'terminal') {
-        prefill.current = null;
-        return setPage(p);
-      }
-      void window.blazma.app.openTerminal().then((r) => {
-        if (r.ok) toast('green', t(`terminal.opened.${r.data}`));
-        else toast('red', t(`errors.${r.error}`));
-      });
+      prefill.current = null;
+      setPage(p);
     },
-    [setPage, toast, t],
+    [setPage],
   );
 
   const [checked, setChecked] = useState(false);

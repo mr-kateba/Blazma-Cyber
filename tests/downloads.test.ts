@@ -1,4 +1,4 @@
-import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -35,7 +35,8 @@ describe('Downloads watcher', () => {
   });
 
   it('analyzes a download once it is complete (after the browser renames it) and flags suspicious ones', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'blazma-dl-'));
+    // Long path form: Windows file events report long names, an 8.3 temp path (GAMEAR~1) trips libuv.
+    const dir = realpathSync.native(mkdtempSync(join(tmpdir(), 'nakhla-dl-')));
     dirs.push(dir);
     const analyze = vi.fn(async (p: string) => ({ assessment: { verdict: p.endsWith('.exe') ? 'suspicious' : 'no_detections', reasons: [{ key: 'x' }] } }) as unknown as FileAnalysis);
     const flagged = vi.fn();

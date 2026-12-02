@@ -1,16 +1,15 @@
 import {
-  Activity, BadgeCheck, Crosshair, Earth, FileClock, MemoryStick, MailWarning, FileSearch, FolderOpen, Hash, KeyRound, KeySquare, Languages, Link2, MonitorCog, Network, Palette, Plug,
-  Puzzle, ScanSearch, ScrollText, ShieldCheck, ShieldHalf, SquareTerminal, UserSearch, LayoutDashboard, Cpu, Scale, Wifi, Radar, FolderCheck, Stethoscope, DoorOpen, Power, QrCode, type LucideIcon,
+  BadgeCheck, Earth, MailWarning, FileSearch, KeySquare, Languages, Link2, MonitorCog, Network, Palette, Plug,
+  Puzzle, ScanSearch, ScrollText, ShieldCheck, ShieldHalf, LayoutDashboard, Cpu, Wifi, FolderCheck, Stethoscope, DoorOpen, Power, QrCode, type LucideIcon,
 } from 'lucide-react';
 
 export type PageId =
   | 'dashboard' | 'checkup' | 'device-security'
-  | 'ip-intel' | 'domain-intel' | 'email-check' | 'qr-check' | 'password-check' | 'osint' | 'reputation'
-  | 'security-center' | 'file-analyzer' | 'browser-extensions' | 'startup-apps' | 'yara' | 'hash-lab' | 'file-integrity'
-  | 'password-recovery'
-  | 'wifi' | 'network-traffic' | 'service-scan' | 'open-ports'
-  | 'windows-forensics' | 'network-toolkit' | 'threat-hunting' | 'event-logs' | 'memory-scan' | 'terminal'
-  | 'cases' | 'reports'
+  | 'ip-intel' | 'domain-intel' | 'email-check' | 'qr-check' | 'password-check'
+  | 'security-center' | 'file-analyzer' | 'browser-extensions' | 'startup-apps' | 'yara' | 'file-integrity'
+  | 'wifi' | 'open-ports'
+  | 'windows-forensics' | 'network-toolkit'
+  | 'reports'
   | 'privacy'
   | 'settings-api' | 'settings-engines' | 'settings-appearance' | 'settings-language';
 
@@ -18,10 +17,6 @@ export interface NavItem {
   id: PageId;
   labelKey: string;
   icon: LucideIcon;
-  /** Present only for modules that do not exist yet; the UI labels them honestly as planned. */
-  planned?: { phase: number; itemsKey: string };
-  /** Opens something outside Blazma (e.g. the Windows terminal) instead of a page. */
-  external?: boolean;
   /** Shown in simple mode (everyday users). */
   simple?: boolean;
   /** Friendlier label used in simple mode. */
@@ -32,8 +27,6 @@ export interface NavSection {
   titleKey?: string;
   items: NavItem[];
 }
-
-const p = (phase: number, key: string) => ({ phase, itemsKey: `planned.modules.${key}` });
 
 export const NAV: NavSection[] = [
   {
@@ -51,8 +44,6 @@ export const NAV: NavSection[] = [
       { id: 'email-check', simple: true, labelKey: 'nav.emailCheck', icon: MailWarning },
       { id: 'qr-check', simple: true, labelKey: 'nav.qrCheck', icon: QrCode },
       { id: 'password-check', simple: true, labelKey: 'nav.passwordCheck', icon: KeySquare },
-      { id: 'osint', labelKey: 'nav.osint', icon: UserSearch },
-      { id: 'reputation', labelKey: 'nav.reputation', icon: Scale },
     ],
   },
   {
@@ -63,20 +54,13 @@ export const NAV: NavSection[] = [
       { id: 'browser-extensions', simple: true, labelKey: 'nav.extensions', icon: Puzzle },
       { id: 'startup-apps', labelKey: 'nav.startupApps', icon: Power },
       { id: 'yara', labelKey: 'nav.yara', icon: ScanSearch },
-      { id: 'hash-lab', labelKey: 'nav.hashLab', icon: Hash },
       { id: 'file-integrity', labelKey: 'nav.fileIntegrity', icon: FolderCheck },
     ],
-  },
-  {
-    titleKey: 'nav.section.recovery',
-    items: [{ id: 'password-recovery', labelKey: 'nav.passwordRecovery', icon: KeyRound }],
   },
   {
     titleKey: 'nav.section.network',
     items: [
       { id: 'wifi', simple: true, labelKey: 'nav.wifi', icon: Wifi },
-      { id: 'network-traffic', labelKey: 'nav.networkTraffic', icon: Activity },
-      { id: 'service-scan', labelKey: 'nav.serviceScan', icon: Radar },
       { id: 'open-ports', labelKey: 'nav.openPorts', icon: DoorOpen },
       { id: 'network-toolkit', labelKey: 'nav.networkToolkit', icon: Network },
     ],
@@ -85,16 +69,11 @@ export const NAV: NavSection[] = [
     titleKey: 'nav.section.forensics',
     items: [
       { id: 'windows-forensics', labelKey: 'nav.windowsForensics', icon: MonitorCog },
-      { id: 'threat-hunting', labelKey: 'nav.threatHunting', icon: Crosshair },
-      { id: 'event-logs', labelKey: 'nav.eventLogs', icon: FileClock },
-      { id: 'memory-scan', labelKey: 'nav.memoryScan', icon: MemoryStick },
-      { id: 'terminal', labelKey: 'nav.terminal', icon: SquareTerminal, external: true },
     ],
   },
   {
     titleKey: 'nav.section.investigations',
     items: [
-      { id: 'cases', labelKey: 'nav.cases', icon: FolderOpen },
       { id: 'reports', labelKey: 'nav.reports', icon: ScrollText },
     ],
   },

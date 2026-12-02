@@ -21,36 +21,25 @@
     "section": {
       "intelligence": "Intelligence",
       "analysis": "Analysis",
-      "recovery": "Recovery",
       "forensics": "Forensics",
-      "investigations": "Investigations",
       "privacy": "Privacy",
       "settings": "Settings",
-      "network": "Network"
+      "network": "Network",
+      "investigations": "Investigations"
     },
     "ipIntel": "IP Intelligence",
     "domainIntel": "Domain Intelligence",
-    "osint": "OSINT Workspace",
-    "reputation": "Reputation Center",
     "securityCenter": "Security Center",
     "fileAnalyzer": "File Analyzer",
     "yara": "YARA Scanner",
-    "hashLab": "Hash Lab",
-    "passwordRecovery": "Password Recovery",
     "windowsForensics": "Windows Forensics",
     "networkToolkit": "Network Toolkit",
-    "threatHunting": "Threat Hunting",
-    "cases": "Cases",
     "reports": "Reports",
     "privacyCenter": "Privacy Center",
     "apiKeys": "API Keys",
     "engines": "Engines",
     "appearance": "Appearance",
     "language": "Language",
-    "planned": "Soon",
-    "plannedTooltip": "Planned for phase {{phase}} — not available yet",
-    "terminal": "Terminal",
-    "externalTooltip": "Opens Windows Terminal (or PowerShell) in a separate window",
     "deviceSecurity": "Device Security",
     "simple": {
       "scanFile": "Scan a file",
@@ -60,11 +49,7 @@
     "qrCheck": "QR Code Check",
     "passwordCheck": "Was my password leaked?",
     "extensions": "Browser extensions",
-    "eventLogs": "Event log hunting",
-    "memoryScan": "Memory implant scan",
-    "networkTraffic": "Network traffic",
     "wifi": "Wi-Fi",
-    "serviceScan": "Service scan (Nmap)",
     "fileIntegrity": "File integrity",
     "checkup": "Full checkup",
     "openPorts": "Open ports",
@@ -213,10 +198,6 @@
       "title": "Scan File",
       "desc": "Static analysis, hashes, signature and indicators."
     },
-    "hashLab": {
-      "title": "Hash Lab",
-      "desc": "Calculate, compare and identify hashes."
-    },
     "ipLookup": {
       "title": "IP Lookup",
       "desc": "Location (approximate), ASN, RDAP, reputation."
@@ -225,10 +206,6 @@
       "title": "Domain Lookup",
       "desc": "DNS, RDAP/WHOIS and TLS certificate."
     },
-    "passwordRecovery": {
-      "title": "Password Recovery",
-      "desc": "Recover access to your own protected files."
-    },
     "networkTools": {
       "title": "Network Tools",
       "desc": "Ping, DNS, traceroute, ports on your network."
@@ -236,10 +213,6 @@
     "forensics": {
       "title": "Windows Forensics",
       "desc": "Processes, services, startup, event logs."
-    },
-    "newCase": {
-      "title": "New Investigation",
-      "desc": "Collect evidence and notes in a case."
     },
     "privacy": {
       "title": "Privacy Center",
@@ -260,27 +233,6 @@
     "fileIntegrity": {
       "title": "Watch a folder",
       "desc": "See exactly which files were added or changed"
-    }
-  },
-  "planned": {
-    "badge": "Planned",
-    "title": "This module is not available yet",
-    "body": "It is scheduled for phase {{phase}} of the roadmap. Nothing on this page performs any action until the module is actually implemented — Blazma Cyber never shows simulated results.",
-    "willInclude": "What it will include",
-    "roadmap": "See docs/ROADMAP.md for status.",
-    "modules": {
-      "ipIntel": "Country, region, approximate city · ISP, organization, ASN · Reverse DNS and RDAP network range · Optional VPN/proxy/Tor/hosting indicators through your own API keys",
-      "domainIntel": "DNS records (A, AAAA, MX, TXT, NS, CNAME) · RDAP/WHOIS registrar and dates · TLS certificate issuer, validity, SANs · Hosting ASN",
-      "reputation": "Optional VirusTotal, AbuseIPDB, Shodan and Censys lookups · Hash lookups before any upload · Uploads only with explicit confirmation",
-      "securityCenter": "Quick, full, file and folder scans through Microsoft Defender · Engine and definition status · Combined verdict with YARA and static analysis",
-      "yara": "Local YARA-X engine · Scan files and folders · Rule manager, rule packs, custom rules · Matched rule, namespace, tags and metadata",
-      "passwordRecovery": "ZIP, 7z, PDF and Office files you own or are authorized to test · Wordlist, mask and candidate-list modes · Progress, speed, pause, resume and stop · Recovered passwords are never written to logs",
-      "windowsForensics": "Processes with signature and hash · Services, drivers, startup entries, scheduled tasks · Users, groups, installed software · Event logs · Elevation requested only when needed",
-      "networkToolkit": "Ping, DNS and reverse DNS, traceroute · Adapters, routes, ARP · Active connections and listening ports · Basic port checks on networks you are authorized to test",
-      "threatHunting": "Search by hash, IP, domain, filename, process, service · Persistence indicators · Correlated timeline across modules",
-      "cases": "Local cases (CASE-YYYY-NNN) · Evidence kept separate from analyst notes · Tags, timeline and evidence metadata",
-      "reports": "HTML and JSON reports in Arabic or English · Case, findings, indicators and hashes · No machine identifiers unless you choose to include them",
-      "engines": "Microsoft Defender detection and status · YARA-X engine and rule packs · Password recovery engine locations"
     }
   },
   "file": {
@@ -402,6 +354,15 @@
     "die": {
       "none": "Nothing identified",
       "builtWith": "Built with"
+    },
+    "verify": {
+      "placeholder": "Paste the checksum from the download page to compare",
+      "match": "Matches the published checksum",
+      "mismatch": "Does not match: this is not the file the publisher released"
+    },
+    "lookup": {
+      "title": "Check a hash",
+      "sub": "Someone sent you a hash? Look it up without the file."
     }
   },
   "verdict": {
@@ -446,41 +407,6 @@
       "threatfox_listed": "ThreatFox: this file hash is a known malware indicator ({{family}})",
       "urlhaus_payload": "URLhaus: this exact file was distributed by {{count}} malware URL(s)"
     }
-  },
-  "hashlab": {
-    "title": "Hash Lab",
-    "subtitle": "Calculate, verify and identify hashes locally.",
-    "tab": {
-      "text": "Text",
-      "file": "File",
-      "identify": "Identify",
-      "compare": "Compare"
-    },
-    "textLabel": "Text to hash (UTF-8)",
-    "textPlaceholder": "Type or paste text…",
-    "calculate": "Calculate",
-    "fileLabel": "File to hash",
-    "expectedLabel": "Expected hash (optional) — verify integrity",
-    "expectedPlaceholder": "Paste the published MD5 / SHA-1 / SHA-256 / SHA-512…",
-    "match": "Integrity verified — matches {{algo}}",
-    "mismatch": "Does NOT match any computed hash",
-    "identifyLabel": "Hash to identify",
-    "identifyPlaceholder": "Paste a hash…",
-    "identify": "Identify",
-    "candidates": "Possible formats",
-    "noCandidates": "Format not recognized.",
-    "ambiguous": "Several algorithms produce this exact format. These are possibilities, not certainties.",
-    "confidence": {
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low"
-    },
-    "compareA": "Hash A",
-    "compareB": "Hash B",
-    "compareEqual": "Identical",
-    "compareDifferent": "Different",
-    "compareHint": "Comparison ignores letter case and surrounding spaces.",
-    "privacyNote": "Nothing entered here is stored or sent anywhere."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -562,7 +488,6 @@
     "languageDesc": "Arabic uses a right-to-left layout.",
     "theme": "Theme",
     "themeDark": "Deep navy",
-    "themeMidnight": "Midnight black",
     "themeLight": "Light",
     "themeSystem": "Match Windows",
     "startPage": "Start page",
@@ -584,7 +509,6 @@
       "virustotal": "VirusTotal",
       "abuseipdb": "AbuseIPDB",
       "shodan": "Shodan",
-      "censys": "Censys",
       "ipinfo": "ipinfo.io (optional token)",
       "abusech": "abuse.ch (MalwareBazaar · URLhaus · ThreatFox)"
     },
@@ -609,10 +533,7 @@
     "yaraOnAnalyze": "Run YARA rules during file analysis",
     "yaraOnAnalyzeDesc": "Uses the enabled rules in the YARA Scanner.",
     "configure": "Configure",
-    "censysNote": "Censys lookups are not implemented yet; a stored key is not used.",
     "ipinfoNote": "Works without a token at low volume; a token raises limits.",
-    "recoveryEngines": "Password recovery engines",
-    "recoveryEnginesDesc": "Optional external engines you install. Blazma Cyber only runs them; it never bundles or downloads them.",
     "capaOnAnalyze": "Explain what programs can do (capa)",
     "dieOnAnalyze": "Identify compiler / packer (Detect It Easy)",
     "bundledNote": "Engines included with Blazma were downloaded from their official releases when this version was built and verified with pinned SHA-256 checksums. Blazma never downloads or updates programs by itself.",
@@ -1132,20 +1053,6 @@
     "asn": "ASN",
     "network": "Network"
   },
-  "reputation": {
-    "title": "Reputation Center",
-    "subtitle": "Check an IP, domain or file hash against optional reputation services using your own API keys.",
-    "kind": {
-      "ip": "IP address",
-      "domain": "Domain",
-      "hash": "File hash"
-    },
-    "value": "Indicator",
-    "services": "Services",
-    "noKeys": "No reputation API key is configured yet. A free abuse.ch key enables MalwareBazaar, URLhaus and ThreatFox.",
-    "configureKeys": "Add API keys",
-    "hashOnly": "Only the hash is sent — files are never uploaded."
-  },
   "forensics": {
     "title": "Windows Forensics",
     "subtitle": "Read-only inventory of what runs and persists on this computer.",
@@ -1317,22 +1224,6 @@
     }
   },
   "recovery": {
-    "title": "Password Recovery",
-    "subtitle": "Recover access to your own protected files using an installed engine.",
-    "authorizedOnly": "Use this only on files you own or are explicitly authorized to recover. It is not for accessing other people's files or accounts.",
-    "byoEngine": "Blazma Cyber does not include a recovery engine. It runs a mature engine you install and configure — John the Ripper or hashcat — and never uploads your file. Recovered passwords are shown here only and are never written to logs.",
-    "dropTitle": "Drop a protected file",
-    "dropHint": "ZIP, 7z, RAR, PDF or Office file you own",
-    "file": "File",
-    "format": "Format",
-    "encryption": "Encryption",
-    "notEncrypted": "This file does not appear to be encrypted.",
-    "notSupported": "This format is not supported for recovery.",
-    "strength": {
-      "strong": "Strong (modern AES)",
-      "weak": "Weak (legacy scheme)",
-      "unknown": "Unknown"
-    },
     "note": {
       "zipAes": "WinZip AES — strong; recovery depends entirely on password strength.",
       "zipCrypto": "Legacy ZipCrypto — weaker than AES.",
@@ -1347,153 +1238,7 @@
       "officeStandard": "Office document with AES (standard) encryption.",
       "officeLegacy": "Office 97-2003 document with legacy RC4/XOR protection.",
       "sevenZipCompressedIndex": "This 7z archive keeps its file list compressed, so Blazma can’t tell from the file alone whether the contents are password-protected. If 7-Zip asks for a password when you open a file inside, it is — you can still continue."
-    },
-    "engine": "Engine",
-    "engineReady": "{{engine}} {{version}} is ready",
-    "engineMissing": "No engine configured",
-    "chooseJohn": "Choose John the Ripper…",
-    "chooseHashcat": "Choose hashcat…",
-    "engineHelp": "Install John the Ripper (jumbo) or hashcat yourself, then select its executable here. Blazma Cyber never downloads engines.",
-    "engineSaved": "Engine configured",
-    "mode": "Recovery mode",
-    "modeName": {
-      "wordlist": "Wordlist",
-      "mask": "Pattern (mask)",
-      "candidates": "Candidate list"
-    },
-    "modeDesc": {
-      "wordlist": "Try each entry from a wordlist file you provide.",
-      "mask": "Try all combinations matching a pattern, e.g. ?u?l?l?l?d?d.",
-      "candidates": "Try a small list of specific passwords you already suspect."
-    },
-    "wordlistFile": "Wordlist file",
-    "maskLabel": "Pattern",
-    "maskHelp": "?l lowercase · ?u uppercase · ?d digit · ?s symbol · ?a any · literals allowed",
-    "authCheck": "I own this file or am explicitly authorized to recover its password.",
-    "start": "Start recovery",
-    "running": "Recovery in progress",
-    "rate": "{{rate}} /s",
-    "tried": "{{tried}} tried",
-    "progressOf": "{{tried}} of {{total}}",
-    "elapsed": "Elapsed",
-    "pause": "Pause",
-    "resume": "Resume",
-    "stop": "Stop",
-    "paused": "Paused",
-    "pauseUnsupported": "Pause is not available on this platform.",
-    "found": "Password recovered",
-    "foundNote": "Shown once here. It is not saved or logged. Copy it now if you need it.",
-    "notFound": "Not found with this mode",
-    "notFoundHint": "Try a larger wordlist or a different pattern.",
-    "stopped": "Stopped",
-    "newSession": "New recovery",
-    "reveal": "Recovered password",
-    "officialSite": "Official site",
-    "setup1": "Download one engine from its official site: John the Ripper \"jumbo\" (best for ZIP, 7z, RAR, PDF and Office files) or hashcat (fast with a graphics card).",
-    "setup2": "Unzip it into a folder of your choice (for example C:\\Tools). There is nothing to install.",
-    "setup3": "Click \"Choose John the Ripper…\" or \"Choose hashcat…\" and select john.exe or hashcat.exe inside that folder.",
-    "performance": "How much of the computer to use",
-    "performanceHint": "A stronger setting recovers faster but makes the rest of the computer slower while it runs. It only affects speed, never the result.",
-    "intensity": "Effort",
-    "intensityName": {
-      "balanced": "Balanced",
-      "max": "Maximum"
-    },
-    "intensityDesc": {
-      "balanced": "Uses some CPU cores and leaves the computer usable for other work.",
-      "max": "Uses every CPU core (and, with hashcat, pushes the graphics card fully). The computer will feel slow until it finishes."
-    },
-    "device": "Processor (hashcat)",
-    "deviceName": {
-      "auto": "Automatic",
-      "gpu": "Graphics card",
-      "cpu": "Processor (CPU)"
-    },
-    "deviceDesc": {
-      "auto": "Let hashcat choose — it uses the graphics card when there is one, which is much faster.",
-      "gpu": "Force the graphics card. Fastest, if you have a dedicated GPU with up-to-date drivers.",
-      "cpu": "Use the processor only. Slower, but works on any computer."
-    },
-    "undetermined": "Couldn’t confirm",
-    "wordlists": {
-      "title": "My wordlists",
-      "add": "Add a wordlist…",
-      "forget": "Remove from the list",
-      "builtin": "John's own list (password.lst)",
-      "missing": "file not found",
-      "lines": "{{n}} passwords",
-      "none": "No wordlists yet — add one, or set up John (its own list then appears here)",
-      "counting": "Counting…",
-      "note": "Blazma remembers where your lists are and counts their lines; it never copies, changes or deletes them. Removing one here only forgets it."
     }
-  },
-  "cases": {
-    "title": "Cases",
-    "subtitle": "Local investigations: evidence, analyst notes and a timeline.",
-    "new": "New case",
-    "name": "Case name",
-    "description": "Description",
-    "tags": "Tags (comma-separated)",
-    "create": "Create case",
-    "empty": "No cases yet",
-    "emptyHint": "Create a case, then add evidence from the File Analyzer, intelligence pages or Threat Hunting.",
-    "evidenceCount": "{{count}} evidence",
-    "noteCount": "{{count}} notes",
-    "status": {
-      "open": "Open",
-      "closed": "Closed"
-    },
-    "close": "Close case",
-    "reopen": "Reopen",
-    "delete": "Delete case",
-    "deleteBody": "“{{name}}” and all its evidence and notes will be permanently deleted.",
-    "back": "All cases",
-    "tab": {
-      "evidence": "Evidence",
-      "notes": "Analyst notes",
-      "timeline": "Timeline",
-      "report": "Report",
-      "custody": "Chain of custody"
-    },
-    "evidenceSep": "Evidence is what was observed; notes are your interpretation. They are kept separate.",
-    "addEvidence": "Add evidence",
-    "kindLabel": "Type",
-    "value": "Value",
-    "label": "Label (optional)",
-    "add": "Add",
-    "noEvidence": "No evidence yet",
-    "noNotes": "No notes yet",
-    "notePlaceholder": "Write an analyst note…",
-    "addNote": "Add note",
-    "edit": "Edit",
-    "save": "Save",
-    "addEvent": "Add timeline event",
-    "eventTitle": "Event",
-    "eventTime": "When",
-    "kind": {
-      "file": "File",
-      "hash": "Hash",
-      "ip": "IP address",
-      "domain": "Domain",
-      "url": "URL",
-      "email": "Email",
-      "process": "Process",
-      "connection": "Connection",
-      "finding": "Finding",
-      "other": "Other"
-    },
-    "tl": {
-      "created": "Case created",
-      "closed": "Case closed",
-      "reopened": "Case reopened",
-      "evidenceAdded": "Evidence added",
-      "noteAdded": "Note added"
-    },
-    "addToCase": "Add to case",
-    "pickCase": "Choose a case",
-    "orNew": "…or create a new case",
-    "added": "Added to {{id}}",
-    "noOpenCases": "No open cases"
   },
   "reports": {
     "title": "Reports",
@@ -1624,163 +1369,6 @@
       "service": "Service"
     },
     "ownTask": "Blazma's scheduled checkup"
-  },
-  "osint": {
-    "title": "OSINT Workspace",
-    "subtitle": "Lawful public sources for a domain, email, username or URL — with the source and time of every result.",
-    "lawful": "Use only for lawful investigations of targets you are authorized to research. Blazma queries public sources you select, nothing more, and never collects private data.",
-    "type": {
-      "domain": "Domain",
-      "email": "Email",
-      "username": "Username",
-      "url": "URL"
-    },
-    "placeholder": {
-      "domain": "e.g. example.com",
-      "email": "e.g. someone@example.com",
-      "username": "e.g. octocat",
-      "url": "e.g. https://example.com/page"
-    },
-    "opt": {
-      "ct": "Certificate Transparency (crt.sh)",
-      "wayback": "Wayback Machine snapshots",
-      "github": "GitHub public profile",
-      "emailDns": "Mail domain DNS (MX, SPF, DMARC)",
-      "accounts": {
-        "social": "Social networks ({{n}} sites)",
-        "other": "Other sites — gaming, coding, shopping… ({{n}})"
-      }
-    },
-    "externalNote": "Selected sources receive the target when you start the lookup. Pivot links open in your browser only when you click them. Everything is recorded in Network Activity.",
-    "ct": {
-      "title": "Certificate Transparency",
-      "sub": "Certificates publicly logged for this domain and its subdomains",
-      "certs": "Certificates",
-      "names": "Unique names",
-      "firstSeen": "First logged",
-      "lastSeen": "Last logged",
-      "issuers": "Top issuers",
-      "none": "No logged certificates found.",
-      "subdomains": "Names seen in certificates",
-      "name": "Name",
-      "truncated": "Showing the first {{count}} names"
-    },
-    "wayback": {
-      "title": "Wayback Machine",
-      "sub": "Internet Archive snapshots",
-      "first": "Earliest snapshot",
-      "last": "Latest snapshot",
-      "none": "No archived snapshots found."
-    },
-    "github": {
-      "title": "GitHub",
-      "sub": "Public profile (unauthenticated API)",
-      "none": "No public GitHub account with this name.",
-      "login": "Account",
-      "name": "Name",
-      "company": "Company",
-      "location": "Location",
-      "blog": "Website",
-      "bio": "Bio",
-      "repos": "Public repositories",
-      "followers": "Followers",
-      "created": "Created"
-    },
-    "email": {
-      "title": "Mail domain",
-      "sub": "Only the domain part is queried, never the full address",
-      "domain": "Domain",
-      "accepts": "Accepts mail",
-      "mx": "MX records",
-      "noMx": "No MX records",
-      "note": "This does not verify that the mailbox exists — Blazma never probes mail servers."
-    },
-    "pivots": {
-      "title": "Pivot to public sources",
-      "sub": "Opens the site in your browser. Blocked in Offline Mode and recorded in Network Activity.",
-      "open": "Open in browser",
-      "confirmTitle": "Open {{site}}?",
-      "confirmBody": "Your browser will open {{host}}. The site will receive: {{data}}."
-    },
-    "pivot": {
-      "crtsh": "crt.sh",
-      "wayback": "Wayback Machine",
-      "urlscan": "urlscan.io",
-      "virustotal": "VirusTotal",
-      "securitytrails": "SecurityTrails",
-      "duckduckgo": "DuckDuckGo",
-      "hibp": "Have I Been Pwned",
-      "github": "GitHub",
-      "gitlab": "GitLab",
-      "reddit": "Reddit",
-      "x": "X",
-      "keybase": "Keybase",
-      "hackernews": "Hacker News",
-      "facebook": "Facebook",
-      "instagram": "Instagram",
-      "tiktok": "TikTok",
-      "youtube": "YouTube",
-      "telegram": "Telegram"
-    },
-    "accounts": {
-      "title": "Accounts with this username",
-      "privacyNote": "Only the username is sent to each selected site, to ask whether that account exists — no login, no cookies. Every site is recorded in Network Activity.",
-      "running": "Checked {{done}} of {{total}} sites…",
-      "sub": "{{checked}} of {{total}} sites checked in {{time}}",
-      "cancelled": "Stopped: {{checked}} of {{total}} sites were checked.",
-      "tab": {
-        "found": "Found",
-        "unknown": "Couldn't check",
-        "missing": "Not found"
-      },
-      "empty": {
-        "found": "No account with this name was confirmed on the checked sites.",
-        "unknown": "Every site gave a clear answer.",
-        "missing": "No site reported this name as missing."
-      },
-      "col": {
-        "site": "Site",
-        "reason": "Why",
-        "page": "Profile page"
-      },
-      "open": "Open",
-      "note": "\"Found\" means the site's own page confirms an account with this exact name. The same name on different sites does not prove it is the same person. \"Couldn't check\" usually means the site blocks automatic checks (Facebook and Instagram often do) — use the links below to look yourself.",
-      "source": "Site list and detection rules: WhatsMyName (CC BY-SA 4.0) —",
-      "reason": {
-        "blocked": "The site blocked the automatic check",
-        "rate_limited": "Too many requests — try again later",
-        "no_match": "The answer matched neither pattern (the site changed or needs a login)",
-        "timeout": "No answer in time",
-        "network_error": "Connection failed",
-        "too_large": "Answer too large",
-        "invalid_for_site": "This name is not valid on this site"
-      },
-      "cat": {
-        "social": "Social network",
-        "video": "Video",
-        "images": "Images",
-        "music": "Music",
-        "blog": "Blog",
-        "news": "News",
-        "art": "Art",
-        "gaming": "Gaming",
-        "coding": "Coding",
-        "tech": "Tech",
-        "hobby": "Hobbies",
-        "finance": "Finance",
-        "business": "Business",
-        "shopping": "Shopping",
-        "health": "Health",
-        "misc": "Other"
-      },
-      "allFailed": "None of the sites could be checked — check your internet connection, proxy or firewall, then try again."
-    }
-  },
-  "terminal": {
-    "opened": {
-      "windows-terminal": "Windows Terminal opened in a separate window.",
-      "powershell": "PowerShell opened in a separate window."
-    }
   },
   "devsec": {
     "title": "Device Security",
@@ -2541,52 +2129,6 @@
     }
   },
   "evlog": {
-    "title": "Event log hunting",
-    "subtitle": "Look for signs of attacks in Windows event logs with Hayabusa and Sigma rules.",
-    "readOnly": "Event logs are only read — never changed or deleted. Nothing is uploaded.",
-    "notBundledHint": "Hayabusa is included in the Windows installer.",
-    "sourceTitle": "What should be checked?",
-    "engine": "Hayabusa {{version}} · Sigma + Hayabusa rules (DRL 1.1)",
-    "live": "This computer’s logs (needs administrator)",
-    "pickFile": "Choose an .evtx file",
-    "pickDir": "Choose a folder of logs",
-    "liveWindowsOnly": "Scanning this computer’s logs is available on Windows only; you can still analyze .evtx files.",
-    "liveTitle": "Allow administrator access?",
-    "liveBody": "Windows lets only administrators read the security event logs. Windows will now ask for permission to run Hayabusa (bundled with Blazma) as administrator. It only reads the logs, and only this scan runs with those rights. The scan cannot be stopped once it has started; it usually takes 1–5 minutes.",
-    "liveConfirm": "Continue",
-    "minLevel": "Show matches from this level up",
-    "period": "Time period",
-    "lastDays": "Last {{n}} days",
-    "allTime": "Everything",
-    "running": "Scanning event logs…",
-    "runningLive": "Scanning this computer’s event logs as administrator… (this can take a few minutes)",
-    "resultTitle": "Result",
-    "again": "New scan",
-    "noneFound": "No matches at the chosen level.",
-    "summary": "{{total}} match(es) from {{rules}} rule(s).",
-    "scanned": "Scanned: {{source}}",
-    "thisComputer": "this computer",
-    "disclaimer": "Rules match patterns that attacks often leave; administrators and software updates can trigger some of them too. Investigate high and critical matches first.",
-    "rulesTitle": "Rules that matched",
-    "rulesSub": "Most severe first. Rule authors are credited as the Detection Rule License requires.",
-    "detectionsTitle": "Matches",
-    "detectionsSub": "Showing {{shown}} of {{total}} (most severe first).",
-    "allLevels": "All",
-    "by": "Rule by {{author}}",
-    "col": {
-      "time": "Time",
-      "level": "Level",
-      "rule": "Rule",
-      "count": "Matches",
-      "details": "Details"
-    },
-    "level": {
-      "critical": "Critical",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "informational": "Info"
-    },
     "tactic": {
       "reconnaissance": "Reconnaissance",
       "resource_development": "Resource development",
@@ -2603,47 +2145,7 @@
       "command_and_control": "Command and control",
       "exfiltration": "Exfiltration",
       "impact": "Impact"
-    },
-    "last24h": "Last 24 hours"
-  },
-  "memscan": {
-    "title": "Memory implant scan",
-    "subtitle": "Look inside running programs for hidden or injected code (HollowsHunter / PE-sieve).",
-    "readOnly": "Programs are only inspected: nothing is stopped, changed or saved to disk.",
-    "notBundledHint": "HollowsHunter is included in the Windows installer.",
-    "startTitle": "Scan running programs",
-    "engine": "HollowsHunter {{version}} · BSD-2-Clause",
-    "scope": "Checks the programs running under your account (about 1–3 minutes). System services need administrator rights and are skipped.",
-    "scan": "Scan now",
-    "scanning": "Inspecting the memory of running programs…",
-    "resultTitle": "Result",
-    "again": "Scan again",
-    "scanned": "{{n}} programs scanned",
-    "suspiciousCount": "{{n}} suspicious",
-    "failed": "{{n}} could not be read",
-    "nothing": "No hidden or injected code was found in the programs that could be read.",
-    "found": "Some programs contain code that differs from their files on disk.",
-    "disclaimer": "Games, anti-cheat, security products and .NET programs can also change code in memory — treat findings as leads.",
-    "listTitle": "Programs to check",
-    "listSub": "Most serious first.",
-    "severity": {
-      "high": "Hidden code",
-      "medium": "Modified in memory",
-      "low": "Unusual"
-    },
-    "indicator": {
-      "implanted_pe": "A whole program was hidden inside it ({{n}})",
-      "implanted_shc": "Shellcode found ({{n}})",
-      "replaced": "Its code was replaced (process hollowing) ({{n}})",
-      "hdr_modified": "Program headers changed ({{n}})",
-      "patched": "Code patched / hooked ({{n}})",
-      "iat_hooked": "Import table hooked ({{n}})",
-      "unreachable_file": "Its file on disk cannot be found ({{n}})",
-      "other": "Other anomalies ({{n}})"
-    },
-    "whatToDo": "What should I do?",
-    "advice": "Do not panic and do not delete anything yet. Run a Microsoft Defender full scan, and check whether you recognise the program (games and security tools often explain \"modified in memory\"). \"Hidden code\" in a program you did not expect is serious: disconnect from the internet and ask for help.",
-    "openSecurityCenter": "Open Security Center"
+    }
   },
   "attack": {
     "title": "MITRE ATT&CK map",
@@ -2654,143 +2156,12 @@
     "was": "was {{id}}"
   },
   "traffic": {
-    "title": "Network traffic",
-    "subtitle": "See what is really on your network: devices, conversations, protocols, DNS, HTTPS sites and unencrypted traffic — from a short live capture or a capture file.",
-    "observeOnly": "Blazma only observes: it never sends, blocks, redirects or decrypts anything. Capture only networks you own or are allowed to monitor.",
-    "liveTitle": "Live capture",
-    "liveSub": "A short, time-limited capture on this computer",
-    "backend": "Capture with",
-    "backendDumpcap": "Wireshark (dumpcap)",
-    "backendPktmon": "Windows pktmon",
-    "notInstalled": "not installed",
-    "pktmonNote": "Built into Windows — nothing to install. Windows asks for administrator permission for each capture.",
-    "dumpcapNote": "Uses the dumpcap tool installed with Wireshark and Npcap. No administrator permission needed.",
-    "wiresharkTip": "Tip: with Wireshark (and Npcap) installed, captures run without administrator permission and you can open saved captures in Wireshark.",
-    "interface": "Network adapter",
-    "duration": "Duration",
-    "seconds": "{{n}} seconds",
-    "minutes": "{{n}} min",
-    "keep": "Keep the capture file (.pcapng)",
-    "start": "Start capture",
-    "confirmTitle": "Start a live capture?",
-    "confirmBody": "Blazma will record network traffic on this computer for {{seconds}} seconds, analyse it locally, and delete the recording unless you chose to keep it. Only continue on a network you own or are allowed to monitor.",
-    "confirmBodyPktmon": "Blazma will record network traffic on this computer for {{seconds}} seconds with Windows pktmon, analyse it locally, and delete the recording unless you chose to keep it. Windows will ask for administrator permission. Only continue on a network you own or are allowed to monitor.",
-    "fileTitle": "Analyse a capture file",
-    "fileSub": ".pcapng / .pcap from Wireshark, tcpdump or pktmon — read locally, never uploaded",
-    "dropTitle": "Drop a capture file here",
-    "dropHint": "pcapng, pcap or cap — analysed on this computer",
-    "pickCapture": "Choose a capture file…",
-    "capturing": "Capturing… {{done}} / {{total}} s",
-    "analyzing": "Analysing the capture…",
-    "reading": "Reading {{done}} of {{total}}…",
-    "stopEarly": "Stop now",
-    "pktmonRunning": "pktmon runs with administrator rights until the time is up, then the capture is analysed.",
-    "resultTitle": "Traffic summary",
-    "sourceLive": "Live capture · {{seconds}} s · {{backend}}",
-    "again": "New analysis",
-    "packets": "Packets",
-    "volume": "Volume",
-    "devices": "Devices",
-    "encryptedShare": "Encrypted",
-    "span": "Time span",
-    "processed": "analysed in {{time}}",
-    "unreadable": "{{n}} frame(s) with an unsupported link layer were skipped",
-    "truncated": "This capture is very large: totals are exact, but some rows beyond the table limits were not kept.",
-    "readError": "The file ends with a damaged record. Everything before it was analysed.",
-    "keptAt": "Saved to",
-    "openWireshark": "Open in Wireshark",
-    "openFolder": "Open captures folder",
-    "findingsTitle": "Findings",
-    "findingsSub": "Patterns worth a look — each states what was measured. A pattern is a lead, not proof.",
-    "noFindings": "No suspicious patterns in this capture.",
-    "what": "What was seen:",
-    "next": "What to do:",
     "severity": {
       "high": "Look now",
       "medium": "Worth checking",
       "low": "Note",
       "info": "Info"
-    },
-    "protocolsTitle": "Protocols",
-    "encrypted": "Encrypted",
-    "cleartext": "Unencrypted",
-    "tab": {
-      "devices": "Devices",
-      "conversations": "Conversations",
-      "external": "Internet hosts",
-      "dns": "DNS",
-      "https": "HTTPS sites",
-      "cleartext": "Unencrypted"
-    },
-    "none": "Nothing to show.",
-    "noCleartext": "No unencrypted logins or web pages were seen.",
-    "cleartextNote": "Only the protocol, addresses, host and path are shown. Passwords, cookies, form data and query strings are never read into Blazma.",
-    "dnsSummary": "{{queries}} lookups · {{failures}} failed",
-    "col": {
-      "addresses": "Addresses",
-      "sent": "Sent",
-      "received": "Received",
-      "client": "From",
-      "server": "To",
-      "protocol": "Protocol",
-      "bytes": "Data",
-      "names": "Names seen",
-      "name": "Name",
-      "count": "Count",
-      "types": "Types",
-      "failed": "Failed",
-      "site": "Site",
-      "version": "TLS version",
-      "detail": "Request"
-    },
-    "finding": {
-      "port_scan": {
-        "title": "Port-scan pattern from {{src}}",
-        "body": "{{src}} tried to open {{ports}} different ports on {{dst}} in this capture (the threshold is 25). Scanners, network tools and some backup or discovery software produce the same pattern.",
-        "next": "If you don't know what {{src}} is, find the device (Network Toolkit → Neighbors) and check what is running on it."
-      },
-      "host_sweep": {
-        "title": "{{src}} contacted {{hosts}} devices on port {{port}}",
-        "body": "One device tried the same port on {{hosts}} different devices — the shape of a network sweep. Inventory and management tools do this too.",
-        "next": "Check whether {{src}} runs discovery or management software. A worm spreading on the network produces the same pattern."
-      },
-      "arp_conflict": {
-        "title": "Two devices claim the address {{ip}}",
-        "body": "ARP answers for {{ip}} came from more than one hardware address ({{macs}}). This is what ARP spoofing (a man-in-the-middle technique) looks like; a plain IP-address conflict or a failover pair looks the same.",
-        "next": "If {{ip}} is your router, check which MAC belongs to it (on the router's label or admin page). An unknown second MAC is worth investigating."
-      },
-      "multiple_dhcp": {
-        "title": "More than one DHCP server answered",
-        "body": "Addresses were handed out by: {{servers}}. A network normally has one DHCP server; a second one can be a misconfigured device — or a rogue server redirecting traffic.",
-        "next": "Identify each server. Anything other than your router (or your known DHCP server) should be switched off."
-      },
-      "exposed_service": {
-        "title": "Connection attempt from the internet to port {{port}} on {{dst}}",
-        "body": "{{src}} (an internet address) tried to connect to port {{port}} on {{dst}}. When the device answered, the service is reachable from the internet. Remote-access and database ports are favourite targets.",
-        "next": "Unless you deliberately published this service, close the port forwarding on your router and check the device for unexpected sign-ins."
-      },
-      "cleartext_login": {
-        "title": "{{protocol}} is used without encryption",
-        "body": "{{count}} packet(s) of {{protocol}} crossed the network in clear text. Anyone on the path can read user names and passwords sent this way.",
-        "next": "Switch to the encrypted variant (SFTP/FTPS, SSH instead of Telnet, IMAPS/POP3S/SMTPS) or turn the service off."
-      },
-      "plain_http": {
-        "title": "Unencrypted websites were visited ({{hosts}})",
-        "body": "Plain HTTP was used with {{hosts}} internet host(s), e.g. {{examples}}. Pages, forms and downloads over HTTP can be read or altered on the way.",
-        "next": "Prefer HTTPS; avoid entering passwords on these sites. Blazma shows only the host and path, never form data or cookies."
-      },
-      "weak_tls": {
-        "title": "Outdated encryption ({{version}}) with {{server}}",
-        "body": "The server {{server}} {{name}} agreed to {{version}}, which is deprecated and has known weaknesses.",
-        "next": "If this is your server or device, update it to TLS 1.2 or newer. If it is a website, avoid sending sensitive data to it."
-      },
-      "dns_failures": {
-        "title": "{{client}} looked up {{names}} names that don't exist",
-        "body": "Many failed lookups (e.g. {{examples}}) can come from a misconfigured app — or from malware generating random domain names to find its control server.",
-        "next": "Check which programs run on {{client}} and scan it (Security Center, Memory scan)."
-      }
-    },
-    "getWireshark": "Wireshark download page"
+    }
   },
   "wifi": {
     "title": "Wi-Fi",
@@ -2891,73 +2262,6 @@
       }
     }
   },
-  "nmap": {
-    "title": "Service scan (Nmap)",
-    "subtitle": "Which devices are on your network and which services they expose — using Nmap, the standard network scanner.",
-    "authorizedOnly": "Scan only networks and devices you own or are allowed to test. Blazma limits Nmap to your own local networks and never scans the internet.",
-    "notInstalled": "Nmap is not installed",
-    "installHint": "Blazma uses Nmap when you install it (free, from the official site). It is not bundled, and Blazma never downloads or installs programs by itself. After installing, reopen this page.",
-    "download": "Open the Nmap download page",
-    "engine": "Nmap {{version}}",
-    "scanTitle": "New scan",
-    "target": "What to scan",
-    "targetPlaceholder": "e.g. 192.168.1.20 or your network above",
-    "targetNote": "A private address (like 192.168.x.x) or one of the networks this computer is attached to. Public internet addresses are refused.",
-    "profile": "Scan type",
-    "profiles": {
-      "hosts": "Who is online",
-      "quick": "Quick (100 ports)",
-      "standard": "Standard (1,000 ports)"
-    },
-    "profileHint": {
-      "hosts": "Lists the devices that answer — no ports are checked. Takes seconds.",
-      "quick": "The 100 most common ports on each device, with the name and version of each service. About a minute per network.",
-      "standard": "The 1,000 most common ports with version detection. Thorough; can take several minutes."
-    },
-    "start": "Start scan",
-    "authTitle": "Start an Nmap scan?",
-    "authBody": "Nmap will contact {{target}} to see which devices answer and which services they expose. Only continue if you own this network or have permission to test it.",
-    "running": "Scanning… {{pct}}%",
-    "resultTitle": "Results for {{target}}",
-    "resultSub": "{{up}} device(s) online · {{time}} · {{profile}}",
-    "again": "New scan",
-    "noFindings": "No risky services found among the open ports.",
-    "hostsTitle": "Devices and open services",
-    "noHosts": "No device answered.",
-    "openServices": "Open services",
-    "noneOpen": "No open ports in this profile",
-    "hostsOnly": "Online (ports not checked)",
-    "risk": {
-      "cleartext_remote": {
-        "title": "{{service}} on {{host}} (port {{port}}) sends logins unencrypted",
-        "body": "Anyone on the network path can read user names and passwords. Switch to SSH/SFTP or turn the service off."
-      },
-      "remote_desktop": {
-        "title": "Remote Desktop is open on {{host}} (port {{port}})",
-        "body": "Fine on a trusted network with strong passwords and Network Level Authentication; it should never be reachable from the internet."
-      },
-      "file_sharing": {
-        "title": "File sharing (SMB) is open on {{host}} (port {{port}})",
-        "body": "Normal for PCs and NAS drives on a home network. Make sure shared folders have passwords and are not open to \"Everyone\"."
-      },
-      "database": {
-        "title": "A database ({{service}}) is reachable on {{host}} (port {{port}})",
-        "body": "Databases exposed to the network are a favourite target and often run without a password. Bind it to localhost or protect it with a strong password and a firewall rule."
-      },
-      "remote_admin": {
-        "title": "VNC remote control is open on {{host}} (port {{port}})",
-        "body": "VNC often uses weak or no passwords. Use it only over a VPN or turn it off."
-      },
-      "camera_stream": {
-        "title": "A video stream (RTSP) is open on {{host}} (port {{port}})",
-        "body": "Usually a camera or recorder. Make sure it has a password that is not the factory default."
-      },
-      "docker_api": {
-        "title": "The Docker API is open without TLS on {{host}} (port {{port}})",
-        "body": "An unauthenticated Docker API gives full control of the machine to anyone who can reach it. Close it immediately."
-      }
-    }
-  },
   "smart": {
     "kind": {
       "ip": "IP address",
@@ -2965,19 +2269,14 @@
       "domain": "Domain",
       "url": "Link",
       "email": "Email",
-      "username": "Username",
       "path": "File"
     },
     "action": {
       "ipIntel": "Look up this IP address",
-      "reputation": "Check its reputation",
-      "serviceScan": "Scan its services (Nmap)",
-      "identifyHash": "Identify the hash type",
       "checkLink": "Check this link",
-      "osint": "Open in the OSINT workspace",
-      "accounts": "Find accounts with this username",
       "domainIntel": "Look up this domain",
-      "analyzeFile": "Analyze this file (read-only)"
+      "analyzeFile": "Analyze this file (read-only)",
+      "checkHash": "Check this hash"
     }
   },
   "fim": {
@@ -3247,56 +2546,5 @@
     },
     "analyze": "Analyze",
     "howToDisable": "To turn a program off: Windows Settings → Apps → Startup (or Task Manager → Startup apps). If you do not recognise an unsigned program, analyze it first."
-  },
-  "custody": {
-    "title": "Chain of custody",
-    "intact": "Intact — every recorded change checks out",
-    "broken": "Not intact — something changed outside the recorded history",
-    "head": "Head hash",
-    "startedLabel": "Chain started",
-    "entriesLabel": "Entries",
-    "headHint": "Keep the head hash somewhere else (for example in an email to yourself or a printed report). If it still matches later, nothing in this case was changed since then.",
-    "partial": "This case is older than the chain of custody: changes before {{time}} aren't covered.",
-    "limit": "Detects changes made outside Blazma or by mistake. Someone who can rewrite the whole case file could rebuild a chain — that is why the head hash is worth keeping elsewhere.",
-    "recheck": "Check again",
-    "copy": "Copy",
-    "copied": "Head hash copied",
-    "show": "Show the log ({{n}})",
-    "hide": "Hide the log",
-    "col": {
-      "time": "Time",
-      "action": "Action",
-      "actor": "By",
-      "digest": "Content SHA-256",
-      "hash": "Entry hash"
-    },
-    "kind": {
-      "evidence": "Evidence",
-      "note": "Note",
-      "event": "Event"
-    },
-    "action": {
-      "case_created": "Case created",
-      "custody_started": "Chain started (existing case)",
-      "case_edited": "Case details changed",
-      "report_exported": "Report exported",
-      "evidence_added": "Evidence added",
-      "evidence_recorded": "Existing evidence recorded",
-      "evidence_removed": "Evidence removed",
-      "note_added": "Note added",
-      "note_recorded": "Existing note recorded",
-      "note_edited": "Note edited",
-      "note_removed": "Note removed",
-      "event_added": "Event added",
-      "event_recorded": "Existing event recorded"
-    },
-    "problem": {
-      "no_log": "This case has no chain of custody.",
-      "chain_broken": "Entry {{seq}} doesn't fit the chain — the log was edited, shortened or re-ordered from there on.",
-      "case_changed": "The case details differ from the last recorded version.",
-      "changed": "{{kind}} {{subject}} differs from what was recorded.",
-      "unrecorded": "{{kind}} {{subject}} isn't in the record (added outside Blazma).",
-      "missing": "{{kind}} {{subject}} disappeared without its removal being recorded."
-    }
   }
 }

@@ -6,27 +6,25 @@ const pages = (s: string) => classifyInput(s)?.actions.map((a) => a.page);
 describe('smart search input', () => {
   it('recognises public and local IP addresses', () => {
     expect(classifyInput(' 8.8.8.8 ')).toMatchObject({ kind: 'ip', value: '8.8.8.8' });
-    expect(pages('8.8.8.8')).toEqual(['ip-intel', 'reputation']);
-    // Local addresses offer the service scan instead of internet reputation.
-    expect(pages('192.168.1.20')).toEqual(['ip-intel', 'service-scan']);
+    expect(pages('8.8.8.8')).toEqual(['ip-intel']);
+    expect(pages('192.168.1.20')).toEqual(['ip-intel']);
     expect(classifyInput('2001:db8::1')?.kind).toBe('ip');
   });
 
-  it('recognises hashes and lowercases them', () => {
+  it('recognises hashes, lowercases them and offers the online hash check', () => {
     const sha = 'E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855';
-    expect(classifyInput(sha)).toMatchObject({ kind: 'hash', value: sha.toLowerCase() });
-    expect(pages(sha)).toEqual(['reputation', 'hash-lab']);
-    expect(classifyInput(sha)?.actions[0]?.mode).toBe('hash');
-    expect(pages('a'.repeat(128))).toEqual(['hash-lab']);
+    expect(classifyInput(sha)).toMatchObject({ kind: 'hash', value: sha.toLowerCase(), actions: [{ page: 'file-analyzer', mode: 'hash' }] });
+    expect(classifyInput('a'.repeat(128))).toBeNull();
     expect(classifyInput('abc123')).toBeNull();
   });
 
-  it('recognises domains, links, e-mail and @usernames', () => {
+  it('recognises domains, links and e-mail addresses', () => {
     expect(classifyInput('Example.COM.')).toMatchObject({ kind: 'domain', value: 'example.com' });
-    expect(pages('example.com')).toEqual(['domain-intel', 'reputation', 'osint']);
-    expect(classifyInput('https://example.com/login?x=1')).toMatchObject({ kind: 'url' });
-    expect(classifyInput('someone@example.org')).toMatchObject({ kind: 'email', value: 'someone@example.org', actions: [{ page: 'osint', mode: 'email' }] });
-    expect(classifyInput('@octocat')).toMatchObject({ kind: 'username', value: 'octocat', actions: [{ page: 'osint', mode: 'username' }] });
+    expect(pages('example.com')).toEqual(['domain-intel']);
+    expect(classifyInput('https://example.com/login?x=1#top')).toMatchObject({ kind: 'url', value: 'https://example.com/login?x=1' });
+    expect(classifyInput('https://user:pw@example.com/')).toBeNull();
+    expect(classifyInput('someone@Example.org')).toMatchObject({ kind: 'email', value: 'someone@example.org', actions: [{ page: 'domain-intel', value: 'example.org' }] });
+    expect(classifyInput('@octocat')).toBeNull();
   });
 
   it('undoes common defanging', () => {

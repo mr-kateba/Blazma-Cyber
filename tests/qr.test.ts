@@ -17,7 +17,7 @@ describe('QR content', () => {
     expect(r.kind).toBe('url');
     expect(keys(r)).toEqual(['link.ip', 'link.http']);
     expect(r.level).toBe('risky');
-    expect(r.actions.map((a) => a.page)).toEqual(['ip-intel', 'reputation']);
+    expect(r.actions.map((a) => a.page)).toEqual(['ip-intel']);
     expect(classifyQrContent('https://shop.example/x').actions.map((a) => a.page)).toContain('domain-intel');
 
     expect(classifyQrContent('https://bit.ly/abc').level).toBe('caution');

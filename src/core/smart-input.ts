@@ -1,19 +1,18 @@
 // "Paste anything" in the top search: recognise what the text is (IP, hash, domain, URL, e-mail,
-// @username, local file path) and suggest the tools that can examine it. Pure and local: nothing is
-// looked up here — the chosen tool only receives the value pre-filled, and the user starts it.
+// local file path) and suggest the tools that can examine it. Pure and local: nothing is looked up
+// here — the chosen tool only receives the value pre-filled, and the user starts it.
 
-import { normalizeOsintTarget } from './osint';
-import { classifyIP, isDomain, isIP } from './validation';
+import { isDomain, isIP } from './validation';
 
-export type SmartKind = 'ip' | 'hash' | 'domain' | 'url' | 'email' | 'username' | 'path';
+export type SmartKind = 'ip' | 'hash' | 'domain' | 'url' | 'email' | 'path';
 
 export interface SmartAction {
   /** Page id in the renderer's navigation. */
-  page: 'ip-intel' | 'reputation' | 'hash-lab' | 'domain-intel' | 'osint' | 'file-analyzer' | 'service-scan';
+  page: 'ip-intel' | 'domain-intel' | 'file-analyzer';
   /** i18n key suffix under smart.action.* */
   action: string;
   value: string;
-  /** Sub-mode the page should switch to (reputation kind, OSINT type, hash-lab tab). */
+  /** Sub-mode the page should switch to (file-analyzer: 'hash' = check a hash online). */
   mode?: string;
 }
 
@@ -23,9 +22,9 @@ export interface SmartMatch {
   actions: SmartAction[];
 }
 
-const HASH_RE = /^(?:[a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64}|[a-f0-9]{128})$/i;
+const HASH_RE = /^(?:[a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64})$/i;
 const WIN_PATH_RE = /^(?:[a-z]:\\|\\\\[^\\/:*?"<>|\s]+\\)[^\0<>|"*?]*$/i;
-const POSIX_PATH_RE = /^\/[^\0]+$/;
+const EMAIL_RE = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@([a-z0-9.-]{1,253})$/i;
 
 /** Removes the "defanging" analysts use when sharing indicators: hxxp, [.], (.), [@]. */
 export function refang(s: string): string {
@@ -36,54 +35,48 @@ export function refang(s: string): string {
     .replace(/\[:\]/g, ':');
 }
 
+/** A web link we can check: http(s), a real domain, no credentials; the fragment is dropped. */
+export function normalizeUrl(raw: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return null;
+  }
+  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password) return null;
+  if (!isDomain(u.hostname.toLowerCase())) return null;
+  u.hash = '';
+  return u.toString();
+}
+
 export function classifyInput(raw: string): SmartMatch | null {
   const trimmed = raw.trim().replace(/^["'<]+|["'>]+$/g, '');
   if (!trimmed || trimmed.length > 2048) return null;
 
   // File paths first: they may contain dots and look like domains.
-  if (WIN_PATH_RE.test(trimmed) || (POSIX_PATH_RE.test(trimmed) && !trimmed.includes('//'))) {
+  if (WIN_PATH_RE.test(trimmed)) {
     return { kind: 'path', value: trimmed, actions: [{ page: 'file-analyzer', action: 'analyzeFile', value: trimmed }] };
   }
   if (/\s/.test(trimmed)) return null;
   const v = refang(trimmed);
 
-  if (isIP(v)) {
-    const scope = classifyIP(v);
-    const local = scope === 'private' || scope === 'link-local' || scope === 'loopback' || scope === 'cgnat';
-    const actions: SmartAction[] = [{ page: 'ip-intel', action: 'ipIntel', value: v }];
-    if (local) actions.push({ page: 'service-scan', action: 'serviceScan', value: v });
-    else actions.push({ page: 'reputation', action: 'reputation', value: v, mode: 'ip' });
-    return { kind: 'ip', value: v, actions };
-  }
+  if (isIP(v)) return { kind: 'ip', value: v, actions: [{ page: 'ip-intel', action: 'ipIntel', value: v }] };
   if (HASH_RE.test(v)) {
     const h = v.toLowerCase();
-    const actions: SmartAction[] = [{ page: 'hash-lab', action: 'identifyHash', value: h, mode: 'identify' }];
-    if (h.length !== 128) actions.unshift({ page: 'reputation', action: 'reputation', value: h, mode: 'hash' });
-    return { kind: 'hash', value: h, actions };
+    return { kind: 'hash', value: h, actions: [{ page: 'file-analyzer', action: 'checkHash', value: h, mode: 'hash' }] };
   }
   if (/^https?:\/\//i.test(v)) {
-    const url = normalizeOsintTarget('url', v);
-    if (!url) return null;
-    return { kind: 'url', value: url, actions: [
-      { page: 'domain-intel', action: 'checkLink', value: url },
-      { page: 'osint', action: 'osint', value: url, mode: 'url' },
-    ] };
+    const url = normalizeUrl(v);
+    return url ? { kind: 'url', value: url, actions: [{ page: 'domain-intel', action: 'checkLink', value: url }] } : null;
   }
   if (v.includes('@') && !v.startsWith('@')) {
-    const email = normalizeOsintTarget('email', v);
-    return email ? { kind: 'email', value: email, actions: [{ page: 'osint', action: 'osint', value: email, mode: 'email' }] } : null;
-  }
-  if (v.startsWith('@')) {
-    const user = normalizeOsintTarget('username', v);
-    return user ? { kind: 'username', value: user, actions: [{ page: 'osint', action: 'accounts', value: user, mode: 'username' }] } : null;
+    const m = EMAIL_RE.exec(v);
+    const domain = m?.[1]?.toLowerCase();
+    if (!m || !domain || !isDomain(domain)) return null;
+    const email = `${v.slice(0, v.lastIndexOf('@'))}@${domain}`;
+    return { kind: 'email', value: email, actions: [{ page: 'domain-intel', action: 'domainIntel', value: domain }] };
   }
   const d = v.toLowerCase().replace(/\.$/, '');
-  if (isDomain(d)) {
-    return { kind: 'domain', value: d, actions: [
-      { page: 'domain-intel', action: 'domainIntel', value: d },
-      { page: 'reputation', action: 'reputation', value: d, mode: 'domain' },
-      { page: 'osint', action: 'osint', value: d, mode: 'domain' },
-    ] };
-  }
+  if (isDomain(d)) return { kind: 'domain', value: d, actions: [{ page: 'domain-intel', action: 'domainIntel', value: d }] };
   return null;
 }

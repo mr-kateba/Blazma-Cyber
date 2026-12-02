@@ -4,7 +4,6 @@
 
 import type { Lang } from '../core/i18n';
 import type { NetworkActivityEntry } from '../core/network-gate';
-import type { HashIdResult } from '../core/hash-id';
 import type { FileTypeInfo } from '../core/filetype';
 import type { PeInfo } from '../core/pe';
 import type { EncryptionInfo } from '../core/encrypted';
@@ -15,22 +14,16 @@ import type { TamperReport } from '../core/tamper';
 import type { ExtensionAudit } from '../core/extensions';
 import type { DownloadEvent, DownloadsWatchState } from '../core/downloads';
 import type { ReleaseInfo } from '../core/version';
-import type { EventDetection, EventHuntSummary } from '../core/hayabusa';
-import type { MemoryScanSummary } from '../core/hollows';
 import type { CapaSummary } from '../core/capa';
 import type { EmailAnalysis } from '../core/email';
 import type { DieSummary } from '../core/die';
-import type { CtSummary, GithubProfile, OsintPivot, OsintTargetType, WaybackSnapshot } from '../core/osint';
-import type { AccountStatus, AccountUnknownReason, UsernameGroup } from '../core/username-check';
 import type { MacKind } from '../core/oui';
 import type { DeviceStatus, KnownDevice } from '../core/known-devices';
-import type { TrafficReport } from '../core/traffic/analyzer';
 import type { SavedProfile, WifiConnection, WifiFinding, WifiNetwork } from '../core/wifi';
-import type { NmapFinding, NmapProfile, NmapRun } from '../core/nmap';
 
 /** 'system' follows the Windows light/dark app mode. */
-export type Theme = 'dark' | 'midnight' | 'light' | 'system';
-export type StartPage = 'dashboard' | 'file-analyzer' | 'hash-lab' | 'privacy';
+export type Theme = 'dark' | 'light' | 'system';
+export type StartPage = 'dashboard' | 'checkup' | 'file-analyzer' | 'privacy';
 /** simple = the essentials for everyday users; expert = every module. */
 export type UiMode = 'simple' | 'expert';
 
@@ -46,8 +39,6 @@ export interface Settings {
   reportLanguage: Lang;
   /** Absolute path to the YARA-X CLI (yr / yr.exe) chosen by the user; null = look for `yr` on PATH. */
   yaraPath: string | null;
-  johnPath: string | null;
-  hashcatPath: string | null;
   /** Run a Microsoft Defender custom scan as part of File Analyzer (Windows). */
   defenderOnAnalyze: boolean;
   /** Run enabled YARA rules as part of File Analyzer. */
@@ -73,8 +64,6 @@ export const DEFAULT_SETTINGS: Settings = {
   logLevel: 'INFO',
   reportLanguage: 'en',
   yaraPath: null,
-  johnPath: null,
-  hashcatPath: null,
   defenderOnAnalyze: true,
   yaraOnAnalyze: true,
   capaOnAnalyze: true,
@@ -324,9 +313,9 @@ export interface AppInfo {
   portable: boolean;
 }
 
-export type ApiKeyService = 'virustotal' | 'abuseipdb' | 'shodan' | 'censys' | 'ipinfo' | 'abusech';
+export type ApiKeyService = 'virustotal' | 'abuseipdb' | 'shodan' | 'ipinfo' | 'abusech';
 
-// ---------------- Intelligence (Phase 3) ----------------
+// ---------------- Intelligence ----------------
 
 /** Provenance of each piece of intelligence: where it came from, when, and whether it left the machine. */
 export interface LookupSource {
@@ -510,10 +499,7 @@ export interface DomainLookupResult {
   sources: LookupSource[];
 }
 
-export type { OsintTargetType } from '../core/osint';
-export type { AccountStatus, AccountUnknownReason, UsernameGroup } from '../core/username-check';
 export type { MacKind } from '../core/oui';
-export type { NmapFinding, NmapHost, NmapPort, NmapProfile, NmapRun, ServiceRisk } from '../core/nmap';
 export type { FimChange, FimDiff } from '../core/fim';
 
 /** A folder under file integrity monitoring (the stored fingerprint stays in the main process). */
@@ -543,7 +529,6 @@ export interface FimPreset {
   path: string;
 }
 export type { SavedProfile, WifiConnection, WifiFinding, WifiNetwork, WifiSecurity, WifiRating } from '../core/wifi';
-export type { TrafficReport, TrafficFinding, TrafficDevice, TrafficConversation, FindingSeverity } from '../core/traffic/analyzer';
 export type { EmailAnalysis, EmailAttachment, EmailLink, EmailSignal, AuthResult } from '../core/email';
 
 /** Pwned Passwords answer. Never contains the password or its hash. */
@@ -560,23 +545,7 @@ export type { TamperFinding, TamperItem, TamperReport } from '../core/tamper';
 export type { DownloadEvent, DownloadsWatchState } from '../core/downloads';
 export type { ReleaseInfo } from '../core/version';
 export interface UpdateCheck { current: string; latest: ReleaseInfo | null; newer: boolean; checkedAt: string }
-export type { EventDetection, EventHuntSummary, EventLevel } from '../core/hayabusa';
-export type { ImplantIndicator, MemoryScanSummary, SuspiciousProcess } from '../core/hollows';
-export type EventHuntSource = { kind: 'file' | 'dir'; path: string } | { kind: 'live' };
-export interface EventHuntOptions { minLevel: 'low' | 'medium' | 'high' | 'critical'; days: 1 | 7 | 30 | 90 | null }
-export interface EventHuntResult extends EventHuntSummary { rows: EventDetection[]; source: { kind: EventHuntSource['kind']; path: string | null }; durationMs: number }
 export type { BrowserExtension, BrowserId, ExtensionAudit, ExtensionFlag, ExtensionRisk } from '../core/extensions';
-
-export interface OsintOptions {
-  /** Certificate Transparency (crt.sh) — domain */
-  ct: boolean;
-  /** Wayback Machine first/last snapshot — domain, url */
-  wayback: boolean;
-  /** GitHub public profile — username */
-  github: boolean;
-  /** MX / SPF / DMARC of the email domain via your resolver — email */
-  emailDns: boolean;
-}
 
 export interface EmailDomainInfo {
   domain: string;
@@ -585,47 +554,6 @@ export interface EmailDomainInfo {
   dmarc: string | null;
   /** Null MX (RFC 7505) or no MX/A: the domain doesn't accept mail. */
   acceptsMail: boolean;
-}
-
-export interface AccountCheck {
-  id: string;
-  name: string;
-  cat: string;
-  group: UsernameGroup;
-  status: AccountStatus;
-  reason?: AccountUnknownReason;
-  /** Public profile page (display + open); null when the site has no page to open. */
-  url: string | null;
-}
-
-export interface AccountsResult {
-  username: string;
-  groups: UsernameGroup[];
-  /** Sites in the chosen groups. */
-  total: number;
-  /** Sites that answered or failed (less than total when cancelled). */
-  checked: number;
-  found: number;
-  missing: number;
-  unknown: number;
-  accounts: AccountCheck[];
-  cancelled: boolean;
-  durationMs: number;
-  /** Where the site list and detection rules come from (WhatsMyName commit). */
-  source: string;
-}
-
-export interface NmapInfo {
-  installed: boolean;
-  version: string | null;
-}
-
-export interface NmapResult {
-  target: string;
-  profile: NmapProfile;
-  run: NmapRun;
-  findings: NmapFinding[];
-  durationMs: number;
 }
 
 export interface WifiReport {
@@ -645,61 +573,9 @@ export interface WifiReport {
   collectedAt: string;
 }
 
-export interface CaptureEnvironment {
-  platform: 'windows' | 'other';
-  /** Wireshark's dumpcap + Npcap installed: unelevated live capture. */
-  dumpcap: boolean;
-  npcap: boolean;
-  /** Wireshark itself, to open saved captures. */
-  wireshark: boolean;
-  /** Windows' built-in packet monitor (needs administrator rights, asked per capture). */
-  pktmon: boolean;
-}
-
-export interface CaptureInterface {
-  id: string;
-  name: string;
-  loopback: boolean;
-}
-
-export interface TrafficCaptureOptions {
-  seconds: 15 | 30 | 60 | 120 | 300;
-  backend: 'pktmon' | 'dumpcap';
-  /** dumpcap interface index (from traffic.interfaces()); null = first interface. */
-  iface: string | null;
-  /** Keep the .pcapng in Blazma's captures folder after analysis. */
-  keep: boolean;
-}
-
-export interface TrafficResult {
-  report: TrafficReport;
-  /** Set when the file ended in a damaged record: the report covers everything before it. */
-  readError: string | null;
-  source: {
-    kind: 'file' | 'live';
-    name: string | null;
-    sizeBytes: number;
-    backend: 'pktmon' | 'dumpcap' | null;
-    seconds: number | null;
-    keptPath: string | null;
-  };
-  durationMs: number;
-}
-
-export interface OsintResult {
-  type: OsintTargetType;
-  value: string;
-  ct: CtSummary | null;
-  wayback: { first: WaybackSnapshot | null; last: WaybackSnapshot | null } | null;
-  github: GithubProfile | null;
-  email: EmailDomainInfo | null;
-  pivots: OsintPivot[];
-  sources: LookupSource[];
-}
-
 export type IndicatorKind = 'ip' | 'domain' | 'hash';
 
-// ---------------- Forensics (Phase 4) ----------------
+// ---------------- Forensics ----------------
 
 export interface ForensicsResult<T> {
   rows: T[];
@@ -815,7 +691,7 @@ export interface SignatureRow {
 
 export type ForensicsModule = 'processes' | 'connections' | 'services' | 'drivers' | 'startup' | 'tasks' | 'users' | 'software' | 'usb';
 
-// ---------------- Network Toolkit (Phase 4) ----------------
+// ---------------- Network Toolkit ----------------
 
 export interface PingResult {
   target: string;
@@ -903,126 +779,7 @@ export interface DiscoveryResult {
 
 export type { DeviceStatus, KnownDevice } from '../core/known-devices';
 
-// ---------------- Investigations (Phase 6) ----------------
-
-export type EvidenceKind = 'file' | 'hash' | 'ip' | 'domain' | 'url' | 'email' | 'process' | 'connection' | 'finding' | 'other';
-
-export interface Evidence {
-  id: string;
-  kind: EvidenceKind;
-  /** The indicator itself (hash, IP, domain, path…). */
-  value: string;
-  label: string | null;
-  /** Module that produced it (fileAnalyzer, ipIntel, hunt, manual…). */
-  source: string;
-  addedAt: string;
-  /** Optional structured snapshot (e.g. verdict, hashes, ASN) captured when added. */
-  details: Record<string, string | number | boolean | null> | null;
-}
-
-export interface CaseNote {
-  id: string;
-  text: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface TimelineEvent {
-  id: string;
-  time: string;
-  title: string;
-  detail: string | null;
-  kind: 'evidence' | 'note' | 'event' | 'status';
-}
-
-export interface InvestigationCase {
-  id: string; // CASE-YYYY-NNN
-  name: string;
-  description: string;
-  tags: string[];
-  status: 'open' | 'closed';
-  createdAt: string;
-  updatedAt: string;
-  evidence: Evidence[];
-  notes: CaseNote[];
-  timeline: TimelineEvent[];
-  /** Append-only, hash-chained chain of custody (src/core/custody.ts). */
-  custody?: CustodyEntry[];
-}
-
-export type CustodyAction =
-  | 'case_created' | 'custody_started' | 'case_edited' | 'report_exported'
-  | 'evidence_added' | 'evidence_recorded' | 'evidence_removed'
-  | 'note_added' | 'note_recorded' | 'note_edited' | 'note_removed'
-  | 'event_added' | 'event_recorded';
-
-export interface CustodyEntry {
-  seq: number;
-  time: string;
-  action: CustodyAction;
-  /** Windows account and computer that made the change ("user@HOST"). */
-  actor: string;
-  /** Evidence / note / event id, or the case id. */
-  subject: string | null;
-  /** SHA-256 of the subject's content at that moment (of the file, for an exported report). */
-  digest: string | null;
-  detail: string | null;
-  prev: string;
-  hash: string;
-}
-
-export type CustodyProblem =
-  | { type: 'no_log' }
-  | { type: 'chain_broken'; seq: number }
-  | { type: 'case_changed' }
-  | { type: 'changed' | 'unrecorded' | 'missing'; kind: 'evidence' | 'note' | 'event'; subject: string };
-
-export interface CustodyVerification {
-  intact: boolean;
-  entries: number;
-  /** Hash of the newest entry: keep it elsewhere to prove later that nothing changed. */
-  head: string | null;
-  startedAt: string | null;
-  /** False when the chain began after the case was created (case from an older version). */
-  fullHistory: boolean;
-  problems: CustodyProblem[];
-}
-
-export type CaseSummary = Pick<InvestigationCase, 'id' | 'name' | 'status' | 'tags' | 'createdAt' | 'updatedAt'> & { evidenceCount: number; noteCount: number };
-
-/** csv / stix = indicators only (IOC export). */
-export type ReportFormat = 'html' | 'json' | 'pdf' | 'csv' | 'stix';
-
-export interface ReportOptions {
-  format: ReportFormat;
-  language: Lang;
-  includeMachineInfo: boolean;
-  includeNotes: boolean;
-  includeTimeline: boolean;
-}
-
-/** A wordlist remembered for password recovery (the file itself stays where the user keeps it). */
-export interface WordlistEntry {
-  id: string;
-  name: string;
-  path: string;
-  /** The list John the Ripper ships next to john.exe (run/password.lst). */
-  builtin: boolean;
-  exists: boolean;
-  sizeBytes: number | null;
-  /** Exact number of lines (candidate passwords); null when the file can't be read. */
-  lines: number | null;
-}
-
-/** Live network speed (dashboard). */
-export interface ThroughputStatus {
-  available: boolean;
-  reason?: string;
-  /** Bytes per second over the real, connected adapters; null while the first two samples are taken. */
-  rx: number | null;
-  tx: number | null;
-  adapters: string[];
-}
+export type ReportFormat = 'html' | 'pdf';
 
 /** The scheduled checkup's Windows task as it is right now. */
 export interface ScheduleStatus {
@@ -1052,25 +809,6 @@ export interface ReportRecord {
   sha256?: string;
 }
 
-export type HuntSource = 'case' | 'quarantine' | 'activity' | 'network_log' | 'process' | 'connection' | 'service' | 'startup' | 'task' | 'yara_rule';
-
-export interface HuntHit {
-  source: HuntSource;
-  title: string;
-  detail: string | null;
-  time: string | null;
-  /** Reference for navigation, e.g. a case id. */
-  ref: string | null;
-}
-
-export interface HuntResult {
-  query: string;
-  indicatorType: 'ip' | 'domain' | 'hash' | 'text';
-  hits: HuntHit[];
-  searched: Array<{ source: HuntSource; ok: boolean; error?: string }>;
-  durationMs: number;
-}
-
 export interface PersistenceItem {
   kind: 'startup' | 'task' | 'service';
   name: string;
@@ -1081,63 +819,7 @@ export interface PersistenceItem {
   own?: boolean;
 }
 
-// ---------------- Password Recovery (Phase 5) ----------------
-
-export type RecoveryEngineKind = 'john' | 'hashcat';
-
-export type RecoveryMode =
-  | { type: 'wordlist'; path: string }
-  | { type: 'candidates'; path: string }
-  | { type: 'mask'; mask: string };
-
-/**
- * How much of this computer the (user-installed) engine may use, to work faster on files the user owns.
- * `intensity` maps to the engine's own workload flags; `device` (hashcat only) chooses the processor:
- * 'auto' lets the engine pick (usually the graphics card), 'gpu' forces the graphics card, 'cpu' the CPU.
- */
-export interface RecoveryPerformance {
-  intensity: 'balanced' | 'max';
-  device: 'auto' | 'gpu' | 'cpu';
-}
-
-export interface RecoveryEngineInfo {
-  kind: RecoveryEngineKind;
-  available: boolean;
-  path?: string;
-  version?: string;
-  reason?: string;
-}
-
-export interface RecoverySessionInfo {
-  id: string;
-  engine: RecoveryEngineKind;
-  target: string;
-  mode: RecoveryMode['type'];
-  startedAt: string;
-}
-
-export interface RecoveryProgress {
-  id: string;
-  tried: number;
-  total: number | null;
-  rate: number | null;
-  recovered: boolean;
-  elapsedMs: number;
-}
-
-export interface RecoveryStartResult {
-  id: string;
-  info: RecoverySessionInfo;
-}
-
-/** Event pushed to the renderer during a session. `password` is delivered once and never logged. */
-export type RecoveryEventMsg =
-  | { id: string; type: 'progress'; progress: RecoveryProgress }
-  | { id: string; type: 'done'; found: boolean; password: string | null }
-  | { id: string; type: 'error'; error: string }
-  | { id: string; type: 'stopped' };
-
-export type ClearTarget = 'activity' | 'network_activity' | 'logs' | 'temp' | 'intel_cache' | 'reports' | 'cases';
+export type ClearTarget = 'activity' | 'network_activity' | 'logs' | 'temp' | 'intel_cache' | 'reports';
 
 export interface BlazmaApi {
   app: {
@@ -1146,13 +828,11 @@ export interface BlazmaApi {
     /** Opens an allowlisted https result page in the default browser (gated, logged). */
     openLink(url: string): Promise<Result<true>>;
     /** Engines shipped with this build (verified at build time); empty when none are bundled. */
-    bundledEngines(): Promise<Array<{ id: 'yara-x' | 'capa' | 'die' | 'hayabusa' | 'hollows-hunter'; name: string; version: string; license: string }>>;
+    bundledEngines(): Promise<Array<{ id: 'yara-x' | 'capa' | 'die'; name: string; version: string; license: string }>>;
     /** Manual update check against this project's GitHub releases (gated; nothing is downloaded). */
     checkUpdates(): Promise<Result<UpdateCheck>>;
     /** Opens the release page found by the last check in the browser. */
     openReleasePage(): Promise<Result<true>>;
-    /** Opens the regular Windows terminal (Windows Terminal, else PowerShell) in its own window. */
-    openTerminal(): Promise<Result<'windows-terminal' | 'powershell'>>;
   };
   settings: {
     get(): Promise<Settings>;
@@ -1161,8 +841,6 @@ export interface BlazmaApi {
   system: {
     snapshot(): Promise<Result<SystemSnapshot>>;
     security(): Promise<Result<SecurityStatus>>;
-    /** Live download/upload speed; sampling runs only while this keeps being asked for. */
-    throughput(): Promise<Result<ThroughputStatus>>;
   };
   files: {
     pathForFile(file: File): string;
@@ -1172,10 +850,6 @@ export interface BlazmaApi {
     hash(path: string, taskId: string): Promise<Result<HashResult & { sizeBytes: number }>>;
     cancel(taskId: string): Promise<void>;
     onProgress(cb: (p: TaskProgress) => void): () => void;
-  };
-  hashlab: {
-    hashText(text: string): Promise<Result<HashResult>>;
-    identify(value: string): Promise<Result<HashIdResult>>;
   };
   privacy: {
     networkActivity(): Promise<NetworkActivityEntry[]>;
@@ -1232,12 +906,6 @@ export interface BlazmaApi {
     /** "Was my password leaked?" — sends only a 5-char SHA-1 prefix (k-anonymity) through NetworkGate. */
     checkPwned(password: string): Promise<Result<PwnedResult>>;
   };
-  memory: {
-    /** Bundled HollowsHunter, if this build ships it. */
-    engine(): Promise<{ available: boolean; version: string | null }>;
-    /** Looks for injected / replaced code in the memory of the current user's running programs (read-only). */
-    scan(taskId: string): Promise<Result<MemoryScanSummary & { durationMs: number }>>;
-  };
   downloads: {
     /** State of the opt-in Downloads watcher (enabled via settings.watchDownloads). */
     state(): Promise<Result<DownloadsWatchState>>;
@@ -1256,12 +924,6 @@ export interface BlazmaApi {
     tamper(): Promise<Result<TamperReport>>;
     /** Opens a fixed Windows settings page (never changes a setting). */
     openSettings(link: SettingsLink): Promise<Result<true>>;
-  };
-  nmap: {
-    info(): Promise<Result<NmapInfo>>;
-    /** Local subnets this computer is attached to (the only networks Nmap may scan). */
-    targets(): Promise<Result<Array<{ cidr: string; interface: string; address: string }>>>;
-    scan(target: string, profile: NmapProfile, authorized: boolean, taskId: string): Promise<Result<NmapResult>>;
   };
   checkup: {
     last(): Promise<Result<import('../core/checkup').CheckupSummary | null>>;
@@ -1291,29 +953,6 @@ export interface BlazmaApi {
     /** Opens Windows' location privacy page (fixed URI). */
     openLocationSettings(): Promise<Result<true>>;
   };
-  traffic: {
-    environment(): Promise<Result<CaptureEnvironment>>;
-    interfaces(): Promise<Result<CaptureInterface[]>>;
-    /** File dialog for .pcap / .pcapng / .cap files. */
-    pickFile(): Promise<string | null>;
-    analyzeFile(path: string, taskId: string): Promise<Result<TrafficResult>>;
-    /** Explicit, time-limited live capture (pktmon asks for administrator rights each time). */
-    capture(options: TrafficCaptureOptions, taskId: string): Promise<Result<TrafficResult>>;
-    /** Opens a capture Blazma kept or the user picked, in the user's Wireshark. */
-    openInWireshark(path: string): Promise<Result<true>>;
-    openCapturesFolder(): Promise<Result<true>>;
-  };
-  osint: {
-    lookup(type: OsintTargetType, value: string, options: OsintOptions): Promise<Result<OsintResult>>;
-    /** Opens a pivot link in the default browser (blocked in Offline Mode, recorded in Network Activity). */
-    openPivot(type: OsintTargetType, value: string, pivotId: string): Promise<Result<void>>;
-    /** How many sites each group of the accounts check asks. */
-    accountSites(): Promise<Result<Record<UsernameGroup, number>>>;
-    /** Asks public sites whether the username exists (long task: progress + files.cancel). */
-    accounts(username: string, groups: UsernameGroup[], taskId: string): Promise<Result<AccountsResult>>;
-    /** Opens a found profile in the default browser (URL re-derived in main). */
-    openAccount(username: string, siteId: string): Promise<Result<void>>;
-  };
   intel: {
     ip(ip: string, options: IpLookupOptions): Promise<Result<IpLookupResult>>;
     domain(domain: string, options: DomainLookupOptions): Promise<Result<DomainLookupResult>>;
@@ -1321,56 +960,13 @@ export interface BlazmaApi {
   };
   forensics: {
     collect(module: ForensicsModule): Promise<Result<ForensicsResult<unknown>>>;
-    events(log: EventLogName, levels: number[], max: number): Promise<Result<ForensicsResult<EventRow>>>;
     signatures(paths: string[], taskId: string): Promise<Result<SignatureRow[]>>;
-    powershellHistory(): Promise<Result<{ path: string; lines: string[]; total: number }>>;
-  };
-  cases: {
-    list(): Promise<Result<CaseSummary[]>>;
-    get(id: string): Promise<Result<InvestigationCase>>;
-    create(name: string, description: string, tags: string[]): Promise<Result<InvestigationCase>>;
-    update(id: string, patch: { name?: string; description?: string; tags?: string[]; status?: 'open' | 'closed' }): Promise<Result<InvestigationCase>>;
-    remove(id: string): Promise<Result<true>>;
-    addEvidence(id: string, ev: { kind: EvidenceKind; value: string; label?: string | null; source: string; details?: Evidence['details'] }): Promise<Result<InvestigationCase>>;
-    removeEvidence(id: string, evidenceId: string): Promise<Result<InvestigationCase>>;
-    addNote(id: string, text: string): Promise<Result<InvestigationCase>>;
-    updateNote(id: string, noteId: string, text: string): Promise<Result<InvestigationCase>>;
-    removeNote(id: string, noteId: string): Promise<Result<InvestigationCase>>;
-    addEvent(id: string, title: string, detail: string | null, time: string | null): Promise<Result<InvestigationCase>>;
-    /** Re-checks the case's hash chain and its current contents against it. */
-    verifyCustody(id: string): Promise<Result<CustodyVerification>>;
   };
   reports: {
-    generate(caseId: string, options: ReportOptions): Promise<Result<ReportRecord | null>>;
     list(): Promise<Result<ReportRecord[]>>;
     open(id: string): Promise<Result<true>>;
     reveal(id: string): Promise<Result<true>>;
     remove(id: string): Promise<Result<true>>;
-  };
-  hunt: {
-    search(query: string, taskId: string): Promise<Result<HuntResult>>;
-    persistence(): Promise<Result<PersistenceItem[]>>;
-    /** Bundled Hayabusa engine, if this build ships it. */
-    eventEngine(): Promise<{ available: boolean; version: string | null }>;
-    /** Lets the user choose an .evtx file or a folder of logs; returns its path or null. */
-    pickEvents(kind: 'file' | 'dir'): Promise<string | null>;
-    /** Hayabusa over event logs. `live` = this computer (asks Windows for administrator rights). */
-    events(source: EventHuntSource, options: EventHuntOptions, taskId: string): Promise<Result<EventHuntResult>>;
-  };
-  recovery: {
-    /** Saved wordlists (+ John's own password.lst when John is configured), with line counts. */
-    wordlists(): Promise<Result<WordlistEntry[]>>;
-    /** Opens a file dialog and remembers the chosen list; null data when cancelled. */
-    addWordlist(): Promise<Result<WordlistEntry[] | null>>;
-    removeWordlist(id: string): Promise<Result<WordlistEntry[]>>;
-    detect(path: string): Promise<Result<{ encryption: EncryptionInfo; name: string; sizeBytes: number }>>;
-    engine(kind: RecoveryEngineKind): Promise<RecoveryEngineInfo>;
-    pickEngine(kind: RecoveryEngineKind): Promise<Result<RecoveryEngineInfo | null>>;
-    clearEngine(kind: RecoveryEngineKind): Promise<Result<true>>;
-    start(kind: RecoveryEngineKind, target: string, mode: RecoveryMode, performance: RecoveryPerformance, authorized: boolean): Promise<Result<RecoveryStartResult>>;
-    stop(id: string): Promise<void>;
-    setPaused(id: string, paused: boolean): Promise<boolean>;
-    onEvent(cb: (ev: RecoveryEventMsg) => void): () => void;
   };
   net: {
     ping(target: string, count: number, taskId: string): Promise<Result<PingResult>>;

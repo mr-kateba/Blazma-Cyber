@@ -3,8 +3,24 @@
 // start from a user or temporary folder are "worth a look" — a common malware habit, but also
 // what some small legitimate tools do, so it is never called malicious.
 
-import { persistenceFlags } from './hunt';
 import { parseServiceBinary } from './netparse';
+
+const USER_FOLDERS = ['\\appdata\\', '\\temp\\', '\\users\\public\\', '\\downloads\\'];
+const SYSTEM_FOLDERS = ['c:\\windows\\', 'c:\\program files\\', 'c:\\program files (x86)\\', '%systemroot%', '%windir%'];
+
+/**
+ * Location-based review flags for an autostart command (i18n keys under hunt.flag.*):
+ *  - userFolder: runs from a per-user or temporary folder
+ *  - outsideSystem: runs from outside Windows / Program Files
+ */
+export function persistenceFlags(command: string | null | undefined): string[] {
+  if (!command) return [];
+  const c = command.toLowerCase();
+  const flags: string[] = [];
+  if (USER_FOLDERS.some((f) => c.includes(f))) flags.push('hunt.flag.userFolder');
+  if (!SYSTEM_FOLDERS.some((f) => c.includes(f)) && /[a-z]:\\/.test(c)) flags.push('hunt.flag.outsideSystem');
+  return flags;
+}
 
 export interface StartupInput {
   name: string;

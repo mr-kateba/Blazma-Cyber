@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { detectEncryption, isRecoverableFormat } from '../src/core/encrypted';
-import { detectFileEncryption } from '../src/main/services/recovery';
+import { detectEncryption, isRecoverableFormat, sevenZipNextHeaderRange } from '../src/core/encrypted';
 import { writeCfb } from './helpers/cfb-writer';
 
 // zipcrypto.zip: a real archive made with `zip -e` (one 12-byte text file). The PDFs are minimal
@@ -49,7 +48,11 @@ describe('encrypted-file detection', () => {
   });
 
   it('reads the index of real 7z archives', async () => {
-    const seven = async (f: string) => (await detectFileEncryption(join(FIX, f))).encryption;
+    const seven = async (f: string) => {
+      const buf = readFileSync(join(FIX, f));
+      const r = sevenZipNextHeaderRange(buf.subarray(0, 32));
+      return detectEncryption(buf.subarray(0, 64), buf, r ? buf.subarray(r.offset, r.offset + r.size) : undefined);
+    };
     expect(await seven('7z-hpsw.7z')).toMatchObject({ encrypted: true, format: '7z', scheme: '7z-aes', notes: ['recovery.note.sevenZip', 'recovery.note.namesEncrypted'] });
     // Content-only encryption behind a compressed index: honest "couldn't confirm", and recovery stays possible.
     expect(await seven('7z-psw.7z')).toMatchObject({ encrypted: false, undetermined: true, notes: ['recovery.note.sevenZipCompressedIndex'] });

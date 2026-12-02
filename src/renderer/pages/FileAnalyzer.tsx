@@ -10,7 +10,6 @@ import { Badge, Card, CopyButton, Explain, DataTable, ErrorState, FileDrop, Icon
 import { useI18n } from '../i18n/I18nProvider';
 import { useApp } from '../components/AppContext';
 import { hasRepKey, ReputationCard, useKeyStatus } from '../components/intel';
-import { AddToCase } from '../components/AddToCase';
 import { formatBytes, formatDateTime, formatDuration, newTaskId } from '../format';
 
 const VERDICT: Record<Verdict, { tone: Tone; icon: LucideIcon }> = {
@@ -38,6 +37,56 @@ export function HashRows({ hashes, highlight }: { hashes: Record<string, string>
         </div>
       ))}
     </div>
+  );
+}
+
+/** Paste the checksum a download page publishes: the matching row lights up, or it says it differs. */
+function ChecksumVerify({ hashes }: { hashes: Record<string, string> }) {
+  const { t } = useI18n();
+  const [expected, setExpected] = useState('');
+  const want = expected.trim().toLowerCase();
+  const match = want ? Object.entries(hashes).find(([, v]) => v.toLowerCase() === want)?.[0] ?? null : null;
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      <HashRows hashes={hashes} highlight={match} />
+      <input className="input mono" dir="ltr" spellCheck={false} placeholder={t('file.verify.placeholder')} aria-label={t('file.verify.placeholder')} value={expected} onChange={(e) => setExpected(e.target.value)} />
+      {want && (match ? <Badge tone="green" icon={CircleCheck}>{t('file.verify.match')}</Badge> : <Badge tone="red" icon={AlertOctagon}>{t('file.verify.mismatch')}</Badge>)}
+    </div>
+  );
+}
+
+/** Look up a hash someone sent you (no file needed): online reputation, only when asked. */
+function HashLookup() {
+  const { t } = useI18n();
+  const { settings, prefillFor } = useApp();
+  const keys = useKeyStatus();
+  const [value, setValue] = useState(() => (prefillFor('file-analyzer')?.mode === 'hash' ? prefillFor('file-analyzer')?.value ?? '' : ''));
+  const [rep, setRep] = useState<{ loading?: boolean; results?: ReputationResult[]; error?: string }>({});
+  const services = REPUTATION_FOR_KIND.hash.filter((x) => hasRepKey(keys, x));
+  const h = value.trim().toLowerCase();
+  const valid = /^(?:[a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64})$/.test(h);
+  const run = async () => {
+    setRep({ loading: true });
+    const x = await window.blazma.intel.reputation('hash', h, services);
+    if (!x.ok) return setRep({ error: x.error });
+    if (x.data.results.length === 0) return setRep({ error: x.data.sources.find((z) => !z.ok)?.error ?? 'unknown' });
+    setRep({ results: x.data.results });
+  };
+  return (
+    <Card title={t('file.lookup.title')} subtitle={t('file.lookup.sub')} icon={Globe} tone="purple">
+      <div className="row-wrap">
+        <input className="input mono" dir="ltr" spellCheck={false} style={{ flex: 1, minWidth: 260 }} placeholder="SHA-256 / SHA-1 / MD5" aria-label={t('file.lookup.title')} value={value} onChange={(e) => { setValue(e.target.value); setRep({}); }} />
+        <button className="btn" disabled={!valid || services.length === 0 || settings.offlineMode || rep.loading} onClick={() => void run()}>
+          <Globe size={15} /> {t('file.hashRepCheck')}
+        </button>
+      </div>
+      <div className="small dim" style={{ marginTop: 8 }}>
+        {settings.offlineMode ? t('file.hashRepOffline') : keys && services.length === 0 ? t('file.hashRepNeedsKey') : t('file.hashRepNote', { services: services.map((x) => t(`intel.src.reputation:${x}`)).join(' · ') })}
+      </div>
+      {rep.loading && <div style={{ marginTop: 10 }}><Progress indeterminate /></div>}
+      {rep.error && <div style={{ marginTop: 10 }}><Notice tone="amber">{t(`errors.${rep.error}`)}</Notice></div>}
+      {rep.results && <div className="grid g-3" style={{ marginTop: 12 }}>{rep.results.map((x) => <ReputationCard key={x.service} r={x} />)}</div>}
+    </Card>
   );
 }
 
@@ -90,10 +139,6 @@ export function AnalysisResult({ r, onReset, inQuarantine = false }: { r: FileAn
           <div className="verdict-advice"><strong>{t('verdict.adviceTitle')}</strong> {t(`verdict.advice.${assessment.verdict}`)}</div>
         </div>
         <div className="row-wrap" style={{ justifyContent: 'flex-end' }}>
-          <AddToCase
-            small={false}
-            items={[{ kind: 'file', value: r.path, label: r.name, source: 'fileAnalyzer', details: { sha256: r.hashes.sha256, md5: r.hashes.md5, verdict: assessment.verdict, type: r.type.id, size: r.sizeBytes } }]}
-          />
           {inQuarantine ? (
             <Badge tone="cyan" icon={ShieldCheck}>{t('file.inQuarantine')}</Badge>
           ) : quarantined ? (

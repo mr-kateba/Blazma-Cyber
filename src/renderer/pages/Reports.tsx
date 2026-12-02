@@ -25,7 +25,7 @@ export function Reports() {
       <Card>
         {err ? <ErrorState code={err} /> : !list ? <Skeleton h={120} /> : list.length === 0 ? (
           <EmptyState icon={ScrollText} title={t('reports.empty')} hint={t('reports.emptyHint')}>
-            <button className="btn" onClick={() => navigate('cases')}>{t('cases.title')}</button>
+            <button className="btn" onClick={() => navigate('checkup')}>{t('nav.checkup')}</button>
           </EmptyState>
         ) : (
           <DataTable<ReportRecord>

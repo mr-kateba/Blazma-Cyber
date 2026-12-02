@@ -9,8 +9,8 @@ import { useApp } from '../components/AppContext';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatDateTime, newTaskId } from '../format';
 
-type Tab = ForensicsModule | 'events' | 'history';
-const TABS: Tab[] = ['processes', 'connections', 'services', 'drivers', 'startup', 'tasks', 'users', 'software', 'events', 'usb', 'history'];
+type Tab = Exclude<ForensicsModule, 'usb'>;
+const TABS: Tab[] = ['processes', 'connections', 'services', 'drivers', 'startup', 'tasks', 'users', 'software'];
 
 function useCollector<T>(module: ForensicsModule) {
   const [state, setState] = useState<{ data?: ForensicsResult<T>; error?: string; loading: boolean }>({ loading: true });
@@ -285,135 +285,10 @@ function Software() {
   );
 }
 
-function Usb() {
-  const { t } = useI18n();
-  return (
-    <Collected<UsbRow>
-      module="usb"
-      fields={(r) => [r.name, r.serial, r.vendorProduct]}
-      columns={[
-        { key: 'n', label: t('forensics.col.device'), render: (r) => <Ltr>{r.name}</Ltr> },
-        { key: 's', label: t('forensics.col.serial'), render: (r) => <Ltr mono className="small">{r.serial ?? '—'}</Ltr> },
-        { key: 'v', label: t('forensics.col.vendorProduct'), render: (r) => <Ltr mono breakAll className="small">{r.vendorProduct ?? '—'}</Ltr> },
-      ]}
-    />
-  );
-}
-
-const LOGS: EventLogName[] = ['System', 'Application', 'Security', 'Windows PowerShell', 'Microsoft-Windows-PowerShell/Operational', 'Microsoft-Windows-Windows Defender/Operational'];
-const LEVELS = [1, 2, 3, 4] as const;
-
-function Events() {
-  const { t, locale } = useI18n();
-  const [log, setLog] = useState<EventLogName>('System');
-  const [levels, setLevels] = useState<number[]>([1, 2, 3]);
-  const [max, setMax] = useState(100);
-  const [state, setState] = useState<{ loading?: boolean; data?: ForensicsResult<EventRow>; error?: string }>({});
-  const f = useFilter(state.data?.rows, (r) => [r.id, r.provider, r.message, r.level]);
-  const load = async () => {
-    setState({ loading: true });
-    const r = await window.blazma.forensics.events(log, levels, max);
-    setState(r.ok ? { data: r.data } : { error: r.error });
-  };
-  return (
-    <div className="col" style={{ gap: 12 }}>
-      <Card>
-        <div className="row-wrap" style={{ alignItems: 'flex-end', gap: 14 }}>
-          <div className="field">
-            <label>{t('forensics.eventLog')}</label>
-            <select className="select" style={{ width: 320 }} value={log} onChange={(e) => setLog(e.target.value as EventLogName)}>
-              {LOGS.map((l) => <option key={l} value={l}>{l}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label>{t('forensics.levels')}</label>
-            <div className="row-wrap">
-              {LEVELS.map((lv) => (
-                <button key={lv} type="button" className="opt" aria-pressed={levels.includes(lv)} onClick={() => setLevels((x) => (x.includes(lv) ? x.filter((y) => y !== lv) : [...x, lv]))}>
-                  {t(`forensics.level.${lv}`)}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="field">
-            <label>{t('forensics.maxEvents')}</label>
-            <select className="select" style={{ width: 100 }} value={max} onChange={(e) => setMax(Number(e.target.value))}>
-              {[50, 100, 250, 500].map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
-          </div>
-          <button className="btn primary" disabled={state.loading} onClick={() => void load()}>{t('forensics.loadEvents')}</button>
-        </div>
-        {log === 'Security' && <div style={{ marginTop: 12 }}><Notice tone="amber" icon={ShieldAlert}>{t('forensics.securityLogNote')}</Notice></div>}
-      </Card>
-      {state.loading && <Card><Progress indeterminate /></Card>}
-      {state.error && <Card><ErrorState code={state.error} /></Card>}
-      {state.data && (
-        <Card>
-          <div className="row-wrap" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-            <FilterInput value={f.q} onChange={f.setQ} placeholder={t('forensics.filter')} />
-            <Meta data={state.data as ForensicsResult<unknown>} count={f.filtered.length} total={state.data.rows.length} onReload={() => void load()} />
-          </div>
-          {f.filtered.length === 0 ? <EmptyState title={t('forensics.noEvents')} /> : (
-            <DataTable<EventRow>
-              maxHeight={560}
-              rowKey={(_, i) => String(i)}
-              rows={f.filtered}
-              columns={[
-                { key: 't', label: t('forensics.col.time'), render: (r) => <span className="small nowrap">{formatDateTime(locale, r.time)}</span> },
-                { key: 'l', label: t('forensics.col.level'), render: (r) => <Badge tone={/crit|err/i.test(r.level ?? '') ? 'red' : /warn/i.test(r.level ?? '') ? 'amber' : 'gray'}>{r.level ?? '—'}</Badge> },
-                { key: 'i', label: 'ID', render: (r) => <Ltr mono>{r.id}</Ltr> },
-                { key: 'p', label: t('forensics.col.provider'), render: (r) => <Ltr className="small">{r.provider ?? '—'}</Ltr> },
-                { key: 'm', label: t('forensics.col.message'), render: (r) => <div className="small" dir="auto" style={{ whiteSpace: 'pre-wrap', maxHeight: 90, overflow: 'auto' }}>{r.message}</div> },
-              ]}
-            />
-          )}
-        </Card>
-      )}
-    </div>
-  );
-}
-
-function History() {
-  const { t } = useI18n();
-  const { confirm } = useApp();
-  const [state, setState] = useState<{ data?: { path: string; lines: string[]; total: number }; error?: string; loading?: boolean }>({});
-  const f = useFilter(state.data?.lines, (l) => [l]);
-  return (
-    <Card title={t('forensics.psHistory')} explain="ps_history" icon={TerminalSquare} tone="purple">
-      <Notice tone="amber" icon={TriangleAlert}>{t('forensics.psHistoryWarning')}</Notice>
-      {!state.data && (
-        <button
-          className="btn primary"
-          style={{ marginTop: 12 }}
-          disabled={state.loading}
-          onClick={async () => {
-            if (!(await confirm({ title: t('forensics.psHistory'), body: t('forensics.psHistoryWarning'), confirmLabel: t('forensics.show') }))) return;
-            setState({ loading: true });
-            const r = await window.blazma.forensics.powershellHistory();
-            setState(r.ok ? { data: r.data } : { error: r.error });
-          }}
-        >
-          <Eye size={15} /> {t('forensics.show')}
-        </button>
-      )}
-      {state.error && <div style={{ marginTop: 12 }}><ErrorState code={state.error} /></div>}
-      {state.data && (
-        <div style={{ marginTop: 12 }}>
-          <div className="row-wrap" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
-            <FilterInput value={f.q} onChange={f.setQ} placeholder={t('forensics.filter')} />
-            <span className="small dim">{t('forensics.historyCount', { shown: state.data.lines.length, total: state.data.total })} · <Ltr mono>{state.data.path}</Ltr></span>
-          </div>
-          <pre className="table-wrap mono small" dir="ltr" style={{ padding: 12, margin: 0, maxHeight: 520, whiteSpace: 'pre-wrap' }}>{f.filtered.join('\n')}</pre>
-        </div>
-      )}
-    </Card>
-  );
-}
-
 export function WindowsForensics() {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>('processes');
-  const winOnly: Tab[] = ['services', 'drivers', 'startup', 'tasks', 'users', 'software', 'events', 'usb'];
+  const winOnly: Tab[] = ['services', 'drivers', 'startup', 'tasks', 'users', 'software'];
   const isWin = navigator.userAgent.includes('Windows');
   return (
     <div className="page">
@@ -441,9 +316,6 @@ export function WindowsForensics() {
             {tab === 'tasks' && <Tasks />}
             {tab === 'users' && <Users />}
             {tab === 'software' && <Software />}
-            {tab === 'events' && <Events />}
-            {tab === 'usb' && <Usb />}
-            {tab === 'history' && <History />}
           </>
         )}
       </div>

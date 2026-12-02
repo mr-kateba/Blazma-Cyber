@@ -39,7 +39,7 @@ export function runPowerShellJson<T>(script: string, opts: PsOptions = {}): Prom
   return new Promise((resolve) => {
     execFile(
       powershellPath(),
-      ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', PRELUDE + script],
+      ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', PRELUDE + script],
       { timeout: opts.timeoutMs ?? 20000, windowsHide: true, maxBuffer: 16 * 1024 * 1024, env, encoding: 'utf8' },
       (err, stdout, stderr) => {
         if (err) {
@@ -83,7 +83,7 @@ function psEnv(args: Record<string, string> = {}): NodeJS.ProcessEnv {
  */
 export function spawnPowerShellLines(script: string, onLine: (line: string) => void, onExit: () => void, args?: Record<string, string>): { stop: () => void } {
   assertSafeScript(script);
-  const child = spawn(powershellPath(), ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', PRELUDE + script], { windowsHide: true, env: psEnv(args), stdio: ['ignore', 'pipe', 'ignore'] });
+  const child = spawn(powershellPath(), ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', PRELUDE + script], { windowsHide: true, env: psEnv(args), stdio: ['ignore', 'pipe', 'ignore'] });
   let buf = '';
   child.stdout.setEncoding('utf8');
   child.stdout.on('data', (chunk: string) => {
