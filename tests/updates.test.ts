@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NetworkGate, type NetworkActivityEntry } from '../src/core/network-gate';
-import { compareSemver, newestRelease, parseSemver } from '../src/core/version';
-import { checkForUpdates, lastReleaseUrl } from '../src/main/services/updates';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { compareSemver, newestRelease, parseSemver, pickInstaller, sha256FromSums } from '../src/core/version';
+import { checkForUpdates, installVerified, lastReleaseUrl, pendingInstaller } from '../src/main/services/updates';
 
 const v = (s: string) => parseSemver(s)!;
 const RELEASES = [
@@ -52,5 +56,74 @@ describe('Manual update check', () => {
     await expect(checkForUpdates(gate(async () => new Response('', { status: 403 })).g, '0.1.0')).rejects.toMatchObject({ code: 'rate_limited' });
     await expect(checkForUpdates(gate(async () => new Response('<html>', { status: 200 })).g, '0.1.0')).rejects.toMatchObject({ code: 'invalid_response' });
     expect(await checkForUpdates(gate(async () => new Response('[]')).g, '0.1.0')).toMatchObject({ latest: null, newer: false });
+  });
+});
+
+const H = (s: string) => createHash('sha256').update(s).digest('hex');
+const DL = 'https://github.com/mr-kateba/Blazma-Cyber/releases/download/v2.0.1/';
+const asset = (name: string, extra: Record<string, unknown> = {}) => ({ name, browser_download_url: DL + name, size: 10, ...extra });
+
+describe('Verified update', () => {
+  it('picks the Nakhla installer, falls back to the old Blazma name, refuses foreign URLs', () => {
+    const nakhla = pickInstaller([asset('Nakhla-Cyber-2.0.1-x64-setup.exe', { digest: 'sha256:' + 'A'.repeat(64) }), asset('SHA256SUMS.txt'), asset('Nakhla-Cyber-2.0.1-x64-setup.exe.blockmap')], 'v2.0.1', 'mr-kateba');
+    expect(nakhla).toMatchObject({ name: 'Nakhla-Cyber-2.0.1-x64-setup.exe', sha256: 'a'.repeat(64), sumsUrl: DL + 'SHA256SUMS.txt' });
+    expect(pickInstaller([asset('Blazma-Cyber-2.0.1-x64-setup.exe')], '2.0.1', 'mr-kateba')).toMatchObject({ name: 'Blazma-Cyber-2.0.1-x64-setup.exe', sha256: null, sumsUrl: null });
+    expect(pickInstaller([asset('Nakhla-Cyber-2.0.0-x64-setup.exe')], '2.0.1', 'mr-kateba')).toBeNull(); // other version
+    expect(pickInstaller([{ name: 'Nakhla-Cyber-2.0.1-x64-setup.exe', browser_download_url: 'https://evil.example/x.exe' }], '2.0.1', 'mr-kateba')).toBeNull();
+    expect(pickInstaller([{ name: 'Nakhla-Cyber-2.0.1-x64-setup.exe', browser_download_url: 'https://github.com/someone/x/releases/download/v2.0.1/a.exe' }], '2.0.1', 'mr-kateba')).toBeNull();
+  });
+
+  it('reads SHA256SUMS lines (text and binary mode), exact names only', () => {
+    const sums = `${'b'.repeat(64)}  Nakhla-Cyber-2.0.1-x64-setup.exe.blockmap\r\n${'C'.repeat(64)} *Nakhla-Cyber-2.0.1-x64-setup.exe\n`;
+    expect(sha256FromSums(sums, 'Nakhla-Cyber-2.0.1-x64-setup.exe')).toBe('c'.repeat(64));
+    expect(sha256FromSums(sums, 'Other.exe')).toBeNull();
+    expect(sha256FromSums('garbage', 'Nakhla-Cyber-2.0.1-x64-setup.exe')).toBeNull();
+  });
+
+  const gate = (fetchImpl: (u: string) => Promise<Response>, offline = false) => new NetworkGate(() => offline, () => {}, fetchImpl);
+  const deps = (body: string) => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'nc-upd-'));
+    const launch = vi.fn();
+    return { tempDir, launch, download: vi.fn(async (_u: string, dest: string) => (writeFileSync(dest, body), H(body))) };
+  };
+
+  it('runs the installer only when its hash matches; a mismatch deletes it and never runs it', async () => {
+    const inst = pickInstaller([asset('Nakhla-Cyber-2.0.1-x64-setup.exe', { digest: 'sha256:' + H('good') })], '2.0.1', 'mr-kateba')!;
+    const ok = deps('good');
+    await installVerified(gate(async () => new Response('')), inst, ok, () => {});
+    expect(ok.launch).toHaveBeenCalledWith(join(ok.tempDir, inst.name));
+    const bad = deps('tampered');
+    await expect(installVerified(gate(async () => new Response('')), inst, bad, () => {})).rejects.toMatchObject({ code: 'update_hash_mismatch' });
+    expect(bad.launch).not.toHaveBeenCalled();
+    expect(existsSync(join(bad.tempDir, inst.name))).toBe(false);
+  });
+
+  it('falls back to SHA256SUMS.txt, refuses without any hash, and Offline Mode blocks the download', async () => {
+    const inst = pickInstaller([asset('Nakhla-Cyber-2.0.1-x64-setup.exe'), asset('SHA256SUMS.txt')], '2.0.1', 'mr-kateba')!;
+    const d = deps('good');
+    const f = vi.fn(async () => new Response(`${H('good')}  Nakhla-Cyber-2.0.1-x64-setup.exe\n`));
+    await installVerified(gate(f), inst, d, () => {});
+    expect(d.launch).toHaveBeenCalled();
+    const none = deps('good');
+    await expect(installVerified(gate(f), { ...inst, sumsUrl: null }, none, () => {})).rejects.toMatchObject({ code: 'update_unverified' });
+    expect(none.download).not.toHaveBeenCalled();
+    const off = deps('good');
+    await expect(installVerified(gate(f, true), { ...inst, sha256: H('good') }, off, () => {})).rejects.toMatchObject({ code: 'offline_mode' });
+    expect(off.download).not.toHaveBeenCalled();
+  });
+
+  it('a redirect to a non-GitHub host is refused', async () => {
+    const inst = pickInstaller([asset('Nakhla-Cyber-2.0.1-x64-setup.exe'), asset('SHA256SUMS.txt')], '2.0.1', 'mr-kateba')!;
+    const f = vi.fn(async () => new Response(null, { status: 302, headers: { location: 'https://evil.example/sums' } }));
+    await expect(installVerified(gate(f), inst, deps('x'), () => {})).rejects.toMatchObject({ code: 'update_unverified' });
+  });
+
+  it('the check exposes the installer only when the release is newer', async () => {
+    const rel = [{ tag_name: 'v2.0.1', draft: false, prerelease: false, assets: [asset('Nakhla-Cyber-2.0.1-x64-setup.exe', { digest: 'sha256:' + H('x') })] }];
+    const g = gate(async () => new Response(JSON.stringify(rel)));
+    expect(await checkForUpdates(g, '2.0.0')).toMatchObject({ newer: true, installable: true });
+    expect(pendingInstaller()?.name).toBe('Nakhla-Cyber-2.0.1-x64-setup.exe');
+    expect(await checkForUpdates(g, '2.0.1')).toMatchObject({ newer: false, installable: false });
+    expect(pendingInstaller()).toBeNull();
   });
 });

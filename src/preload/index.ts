@@ -1,7 +1,7 @@
 // Sandboxed preload: the ONLY bridge between the UI and the backend.
 // It exposes a fixed, typed set of functions. No ipcRenderer, no Node APIs leak to the page.
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import type { BlazmaApi, TaskProgress } from '../shared/api';
+import type { BlazmaApi, TaskProgress, UpdateProgress } from '../shared/api';
 
 const invoke = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel, ...args);
 
@@ -12,6 +12,12 @@ const api: BlazmaApi = {
     openLink: (url) => invoke('app:openLink', url),
     checkUpdates: () => invoke('app:checkUpdates'),
     openReleasePage: () => invoke('app:openReleasePage'),
+    installUpdate: () => invoke('app:installUpdate'),
+    onUpdateProgress: (cb) => {
+      const listener = (_e: unknown, p: UpdateProgress) => cb(p);
+      ipcRenderer.on('app:updateProgress', listener);
+      return () => ipcRenderer.removeListener('app:updateProgress', listener);
+    },
     bundledEngines: () => invoke('app:bundledEngines'),
   },
   settings: {

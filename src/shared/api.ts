@@ -544,7 +544,8 @@ export type { DeviceCheck, DeviceSecurityReport, SettingsLink } from '../core/de
 export type { TamperFinding, TamperItem, TamperReport } from '../core/tamper';
 export type { DownloadEvent, DownloadsWatchState } from '../core/downloads';
 export type { ReleaseInfo } from '../core/version';
-export interface UpdateCheck { current: string; latest: ReleaseInfo | null; newer: boolean; checkedAt: string }
+export interface UpdateCheck { current: string; latest: ReleaseInfo | null; newer: boolean; /** The newer release carries an installer that can be downloaded and verified. */ installable: boolean; checkedAt: string }
+export interface UpdateProgress { phase: 'download' | 'verify' | 'launch'; done: number; total: number }
 export type { BrowserExtension, BrowserId, ExtensionAudit, ExtensionFlag, ExtensionRisk } from '../core/extensions';
 
 export interface EmailDomainInfo {
@@ -829,10 +830,13 @@ export interface BlazmaApi {
     openLink(url: string): Promise<Result<true>>;
     /** Engines shipped with this build (verified at build time); empty when none are bundled. */
     bundledEngines(): Promise<Array<{ id: 'yara-x' | 'capa' | 'die'; name: string; version: string; license: string }>>;
-    /** Manual update check against this project's GitHub releases (gated; nothing is downloaded). */
+    /** Manual update check against this project's GitHub releases (gated; nothing is downloaded until installUpdate). */
     checkUpdates(): Promise<Result<UpdateCheck>>;
     /** Opens the release page found by the last check in the browser. */
     openReleasePage(): Promise<Result<true>>;
+    /** Downloads the installer found by the last check, verifies its SHA-256, runs it silently and quits. */
+    installUpdate(): Promise<Result<true>>;
+    onUpdateProgress(cb: (p: UpdateProgress) => void): () => void;
   };
   settings: {
     get(): Promise<Settings>;

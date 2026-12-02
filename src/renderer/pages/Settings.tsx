@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Cpu, Info, KeyRound, Lock, RefreshCw, Settings as Gear, ShieldCheck } from 'lucide-react';
-import { APP_AUTHOR, APP_COPYRIGHT_YEAR, type ApiKeyService, type AppInfo, type Settings, type UpdateCheck } from '../../shared/api';
+import { APP_AUTHOR, APP_COPYRIGHT_YEAR, type ApiKeyService, type AppInfo, type Settings, type UpdateCheck, type UpdateProgress } from '../../shared/api';
 import { Badge, Card, IconTile, Ltr, Notice, Tabs, Toggle, usePoll } from '../components/ui';
 import { useApp } from '../components/AppContext';
 import { useI18n } from '../i18n/I18nProvider';
@@ -200,10 +200,14 @@ function UpdateCheckRow() {
   const { t, locale } = useI18n();
   const { toast } = useApp();
   const [s, setS] = useState<{ busy?: boolean; r?: UpdateCheck; error?: string }>({});
+  const [prog, setProg] = useState<UpdateProgress | null>(null);
+  const [installing, setInstalling] = useState(false);
+  useEffect(() => window.blazma.app.onUpdateProgress(setProg), []);
+  const pct = prog && prog.total > 0 ? Math.min(100, Math.round((prog.done / prog.total) * 100)) : null;
   return (
     <div className="col" style={{ gap: 8, marginTop: 14 }}>
       <div className="row-wrap" style={{ gap: 10, alignItems: 'center' }}>
-        <button className="btn" disabled={s.busy} onClick={async () => {
+        <button className="btn" disabled={s.busy || installing} onClick={async () => {
           setS({ busy: true });
           const r = await window.blazma.app.checkUpdates();
           setS(r.ok ? { r: r.data } : { error: r.error });
@@ -211,7 +215,18 @@ function UpdateCheckRow() {
         {s.r && (s.r.newer && s.r.latest ? (
           <>
             <Badge tone="green">{t('settings.update.available', { version: s.r.latest.tag })}</Badge>
-            <button className="btn sm primary" onClick={async () => {
+            {s.r.installable && (
+              <button className="btn sm primary" disabled={installing} onClick={async () => {
+                setInstalling(true);
+                setProg(null);
+                const r = await window.blazma.app.installUpdate();
+                if (!r.ok) {
+                  setInstalling(false);
+                  toast('red', t(`errors.${r.error}`));
+                }
+              }}>{t('settings.update.install')}</button>
+            )}
+            <button className="btn sm" onClick={async () => {
               const r = await window.blazma.app.openReleasePage();
               if (!r.ok) toast('red', t(`errors.${r.error}`));
             }}>{t('settings.update.open')}</button>
@@ -219,6 +234,12 @@ function UpdateCheckRow() {
         ) : <Badge tone="gray">{s.r.latest ? t('settings.update.upToDate', { version: s.r.latest.tag }) : t('settings.update.none')}</Badge>)}
         {s.error && <span className="small" style={{ color: 'var(--amber)' }}>{t(`errors.${s.error}`)}</span>}
       </div>
+      {installing && (
+        <div className="col" style={{ gap: 4 }}>
+          <div className="small">{t(`settings.update.phase.${prog?.phase ?? 'download'}`)}{pct !== null && prog?.phase === 'download' ? <> <Ltr>{pct}%</Ltr></> : null}</div>
+          <progress max={100} value={pct ?? undefined} style={{ width: '100%' }} />
+        </div>
+      )}
       {s.r?.latest?.publishedAt && <div className="tiny dim">{t('settings.update.published', { time: formatDateTime(locale, s.r.latest.publishedAt) })}</div>}
       <div className="tiny dim">{t('settings.update.note')}</div>
     </div>

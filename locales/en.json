@@ -544,12 +544,14 @@
     "portableNote": "All data stays in the Nakhla-data folder next to the program. API keys are still encrypted for this Windows account, so they must be entered again on another PC.",
     "update": {
       "check": "Check for updates",
+      "install": "Download and install",
+      "phase": { "download": "Downloading…", "verify": "Checking the SHA-256…", "launch": "Starting the installer; the app will close and come back" },
       "available": "New version available: {{version}}",
       "open": "Open the download page",
       "upToDate": "Up to date (latest: {{version}})",
       "none": "No published release found",
       "published": "Published {{time}}",
-      "note": "Only when you press the button: asks GitHub for this project’s release list (blocked in Offline Mode). Nothing is downloaded or installed automatically — you choose."
+      "note": "Only when you press the button: asks GitHub for this project’s releases (blocked in Offline Mode). “Download and install” runs the installer only if its SHA-256 matches the published one."
     },
     "copyright": "© {{year}} {{author}}. Free software under the GNU GPL v3 or later."
   },
@@ -603,6 +605,10 @@
     }
   },
   "errors": {
+    "update_hash_mismatch": "The downloaded file does not match the published SHA-256; it was deleted and not run",
+    "update_unverified": "No published SHA-256 to verify the installer; it will not run",
+    "update_download_failed": "Could not download the update",
+    "busy": "Another operation is running",
     "title": "Something went wrong",
     "file_not_found": "The file no longer exists.",
     "access_denied": "Access denied. The file may be locked, require administrator rights, or have been blocked by your antivirus.",

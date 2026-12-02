@@ -22,7 +22,8 @@ import { checkPwnedPassword, PwnedError } from './services/pwned';
 import { deviceSecurity, DeviceSecurityError, openSettingsPage } from './services/device-security';
 import { tamperChecks } from './services/tamper';
 import { auditExtensions } from './services/extensions';
-import { checkForUpdates, lastReleaseUrl, UpdateError } from './services/updates';
+import { checkForUpdates, lastReleaseUrl, pendingInstaller, UpdateError } from './services/updates';
+import { downloadAndInstall } from './services/update-install';
 import { DownloadsWatcher } from './services/downloads-watch';
 import { createTranslator, type Dict } from '../core/i18n';
 import enDict from '../../locales/en.json';
@@ -194,6 +195,19 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
     return { ok: true, data: true };
   });
   handle('app:checkUpdates', async () => ({ ok: true, data: await checkForUpdates(gate, app.getVersion()) }));
+  let installing = false;
+  handle('app:installUpdate', async () => {
+    const inst = pendingInstaller();
+    if (!inst) return fail('invalid_input');
+    if (installing) return fail('busy');
+    installing = true;
+    try {
+      await downloadAndInstall(gate, inst, (p) => getWindow()?.webContents.send('app:updateProgress', p));
+      return { ok: true, data: true };
+    } finally {
+      installing = false;
+    }
+  });
   handle('app:openReleasePage', async () => {
     const url = lastReleaseUrl();
     if (!url) return fail('invalid_input');

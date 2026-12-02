@@ -32,12 +32,63 @@ export function compareSemver(a: Semver, b: Semver): number {
   return 0;
 }
 
+/** The Windows installer attached to a release, as GitHub lists it. */
+export interface InstallerAsset {
+  name: string;
+  url: string;
+  size: number;
+  /** SHA-256 GitHub computed for the upload (asset `digest`); null on older releases. */
+  sha256: string | null;
+  /** SHA256SUMS.txt of the same release, the fallback source of the expected hash. */
+  sumsUrl: string | null;
+}
+
 export interface ReleaseInfo {
   tag: string;
   name: string | null;
   url: string;
   publishedAt: string | null;
   prerelease: boolean;
+  /** Present when the release carries an installer this app can download and verify. */
+  installer?: InstallerAsset;
+}
+
+const INSTALLER_RE = /^(?:Nakhla|Blazma)-Cyber-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)-x64-setup\.exe$/;
+
+/** Only files from this project's own GitHub releases are ever downloaded. */
+function releaseDownloadUrl(u: unknown, repoOwner: string): string | null {
+  if (typeof u !== 'string') return null;
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' && x.host === 'github.com' && x.pathname.toLowerCase().startsWith(`/${repoOwner.toLowerCase()}/`) && x.pathname.includes('/releases/download/') ? x.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Picks the setup .exe for `version` (and SHA256SUMS.txt) from a release's assets. */
+export function pickInstaller(assets: unknown, version: string, repoOwner: string): InstallerAsset | null {
+  const list = Array.isArray(assets) ? (assets as Array<Record<string, unknown>>) : [];
+  const want = version.replace(/^v/i, '');
+  const sums = list.find((a) => a?.name === 'SHA256SUMS.txt');
+  for (const a of list) {
+    const m = typeof a?.name === 'string' ? INSTALLER_RE.exec(a.name) : null;
+    if (!m || m[1] !== want) continue;
+    const url = releaseDownloadUrl(a.browser_download_url, repoOwner);
+    if (!url) continue;
+    const digest = typeof a.digest === 'string' ? /^sha256:([a-f0-9]{64})$/i.exec(a.digest)?.[1]?.toLowerCase() ?? null : null;
+    return { name: a.name as string, url, size: typeof a.size === 'number' ? a.size : 0, sha256: digest, sumsUrl: sums ? releaseDownloadUrl(sums.browser_download_url, repoOwner) : null };
+  }
+  return null;
+}
+
+/** The SHA-256 listed for `name` in a SHA256SUMS file (`<hash>  <name>` or `<hash> *<name>`). */
+export function sha256FromSums(text: string, name: string): string | null {
+  for (const line of text.split(/\r?\n/)) {
+    const m = /^([a-f0-9]{64})\s+\*?(.+?)\s*$/i.exec(line.trim());
+    if (m && m[2] === name) return m[1]!.toLowerCase();
+  }
+  return null;
 }
 
 /** Newest published (non-draft) release from GitHub's /releases list whose tag is a valid version. */
@@ -57,6 +108,8 @@ export function newestRelease(json: unknown, repo: string): ReleaseInfo | null {
       publishedAt: typeof o.published_at === 'string' ? o.published_at : null,
       prerelease: o.prerelease === true,
     };
+    const installer = pickInstaller(o.assets, o.tag_name, repo.split('/')[0] ?? '');
+    if (installer) r.installer = installer;
     if (!best || compareSemver(v, best.v) > 0) best = { r, v };
   }
   return best?.r ?? null;
