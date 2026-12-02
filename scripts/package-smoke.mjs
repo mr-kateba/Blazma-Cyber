@@ -14,7 +14,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const portable = args.includes('--portable');
 const exe = args.find((a) => !a.startsWith('--')) ?? join(root, 'release', 'linux-unpacked', 'blazma-cyber');
-const dataDir = mkdtempSync(join(tmpdir(), 'blazma-pkg-'));
+const dataDir = mkdtempSync(join(tmpdir(), 'nakhla-pkg-'));
 const port = 9300 + Math.floor(Math.random() * 500);
 
 const child = spawn(exe, [...(process.platform === 'linux' ? ['--no-sandbox'] : []), `--remote-debugging-port=${port}`], {
@@ -61,5 +61,7 @@ try {
   console.log('Packaged app smoke test passed.');
 } finally {
   child.kill();
-  rmSync(dataDir, { recursive: true, force: true });
+  // The app's child processes can hold files a moment after kill; cleanup must not fail the run.
+  try { rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); }
+  catch (e) { console.warn(`temp cleanup skipped: ${e.code ?? e.message}`); }
 }
