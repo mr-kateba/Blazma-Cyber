@@ -19,12 +19,20 @@ function download(url: string, dest: string, onProgress: (done: number, total: n
   return new Promise((resolve, reject) => {
     const hash = createHash('sha256');
     const out = createWriteStream(dest, { mode: 0o600 });
+    let settled = false;
     const fail = (code: string) => {
+      if (settled) return;
+      settled = true;
       out.destroy();
       reject(new UpdateError(code));
     };
     const req = net.request({ url, redirect: 'manual', useSessionCookies: false, cache: 'no-store' });
     req.setHeader('user-agent', 'Nakhla-Cyber');
+    // A disk error (full disk, file locked by antivirus) must fail the update, not crash the app.
+    out.on('error', () => {
+      req.abort();
+      fail('update_download_failed');
+    });
     req.on('redirect', (_status, _method, location) => {
       try {
         const u = new URL(location);
@@ -49,7 +57,16 @@ function download(url: string, dest: string, onProgress: (done: number, total: n
         out.write(c);
         onProgress(done, total);
       });
-      res.on('end', () => out.end(() => resolve(hash.digest('hex'))));
+      res.on('end', () => {
+        // A connection cut mid-file must not look like a finished download.
+        if (total && done !== total) return fail('update_download_failed');
+        out.end(() => {
+          if (settled) return;
+          settled = true;
+          resolve(hash.digest('hex'));
+        });
+      });
+      res.on('aborted', () => fail('update_download_failed'));
       res.on('error', () => fail('update_download_failed'));
     });
     req.on('error', () => fail('update_download_failed'));
