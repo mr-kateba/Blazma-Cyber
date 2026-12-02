@@ -3,9 +3,8 @@ import { nativeTheme, type BrowserWindow } from 'electron';
 import type { Theme } from '../shared/api';
 
 const CHROME = {
-  dark: { background: '#121216', overlay: { color: '#121216', symbolColor: '#a0a0ab' } },
-  midnight: { background: '#0a0a0d', overlay: { color: '#111115', symbolColor: '#a0a0ab' } },
-  light: { background: '#f5f6f8', overlay: { color: '#fefefe', symbolColor: '#5a6070' } },
+  dark: { background: '#0B0B0C', overlay: { color: '#0B0B0C', symbolColor: '#A6A6A0' } },
+  light: { background: '#F3F3F0', overlay: { color: '#F3F3F0', symbolColor: '#55554F' } },
 } as const;
 
 let current: Theme = 'dark';

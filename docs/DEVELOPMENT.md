@@ -20,7 +20,6 @@
 | `npm run dist:win` | Build + Windows NSIS installer into `release/` (run on Windows) |
 | `npm run dist:dir` | Build + unpacked app for the current OS (`release/*-unpacked`) |
 | `node scripts/package-smoke.mjs [exe]` | Smoke-test a packaged build (Linux: prefix `xvfb-run -a`) |
-| `npm run make:icon` | Regenerate `build/icon.ico` / `build/icon.png` from `build/icon.svg` |
 
 On Windows you can also use `.\Start-Blazma.ps1` (`-Install`, `-Dev`, `-SkipBuild`).
 
@@ -68,7 +67,6 @@ Configuration: `electron-builder.yml`.
   NSIS uninstaller step needs Wine. CI builds it on Windows; install/uninstall is not yet tested.
 - Code signing: set `CSC_LINK` / `CSC_KEY_PASSWORD` (or `WIN_CSC_*`) in the environment. Never
   commit certificates or passwords.
-- `npm run make:icon` uses Playwright's Chromium; set `CHROMIUM_PATH` to use an existing Chromium.
 
 ## Adding a module
 1. Add backend logic in `src/core` (pure) and/or `src/main/services` (OS access).

@@ -6,7 +6,7 @@ import { useApp } from './AppContext';
 
 export type Tone = 'blue' | 'cyan' | 'green' | 'amber' | 'red' | 'purple' | 'gray';
 const TONE_VAR: Record<Tone, string> = {
-  blue: 'var(--primary)', cyan: 'var(--cyan)', green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)', purple: 'var(--purple)', gray: '#7d8db0',
+  blue: 'var(--primary)', cyan: 'var(--cyan)', green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)', purple: 'var(--purple)', gray: 'var(--text-3)',
 };
 
 export function Card({ title, subtitle, icon, tone = 'blue', actions, children, className = '', style, explain }: {
@@ -167,7 +167,7 @@ export function Gauge({ value, label, color, size = 118, unit = '%' }: { value: 
   return (
     <div className="gauge" style={{ width: size, height: size }}>
       <svg width={size} height={size} style={{ transform: `rotate(-90deg) ${dir === 'rtl' ? 'scaleY(-1)' : ''}` }}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(160,160,171,0.14)" strokeWidth={9} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(166,166,160,0.14)" strokeWidth={9} />
         <circle
           className="arc"
           cx={size / 2}

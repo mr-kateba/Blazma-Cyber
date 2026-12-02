@@ -22,7 +22,6 @@
     "check:locales": "node scripts/check-locales.mjs",
     "dist:dir": "npm run build && electron-builder --dir",
     "dist:win": "npm run build && node scripts/fetch-engines.mjs && electron-builder --win",
-    "make:icon": "node scripts/make-icon.mjs",
     "fetch:engines": "node scripts/fetch-engines.mjs"
   },
   "devDependencies": {

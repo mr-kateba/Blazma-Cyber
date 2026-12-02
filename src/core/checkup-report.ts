@@ -62,7 +62,7 @@ export function sanitizeCheckupReport(x: unknown): CheckupReportInput | null {
   return { areas };
 }
 
-const STATE_COLOR: Record<AreaState, string> = { ok: '#15803d', attention: '#b45309', problem: '#c53030', unavailable: '#848a99' };
+const STATE_COLOR: Record<AreaState, string> = { ok: '#11804F', attention: '#B86200', problem: '#C9372C', unavailable: '#55554F' };
 
 export function buildCheckupHtmlReport(input: CheckupReportInput, t: T, lang: Lang, generatedAt: string, appVersion: string): string {
   const verdict = overall(input.areas.map((a) => ({ area: a.area, state: a.state, count: a.count })));
@@ -88,9 +88,9 @@ export function buildCheckupHtmlReport(input: CheckupReportInput, t: T, lang: La
 <title>${escapeHtml(t('checkup.reportTitle'))}</title>
 ${REPORT_STYLE}
 <style>
-  .verdict { border: 2px solid ${STATE_COLOR[verdict]}; border-radius: 10px; padding: 12px 16px; margin: 8px 0 18px; }
+  .verdict { border: 1px solid #DEDED8; border-inline-start: 4px solid ${STATE_COLOR[verdict]}; border-radius: 4px; padding: 12px 16px; margin: 8px 0 18px; }
   .verdict strong { color: ${STATE_COLOR[verdict]}; font-size: 18px; }
-  .state { display: inline-block; border: 1px solid; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .state { display: inline-block; border: 1px solid; border-radius: 2px; padding: 1px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 </style>
 </head>
 <body><div class="page">
