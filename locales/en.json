@@ -25,7 +25,7 @@
       "privacy": "Privacy",
       "settings": "Settings",
       "network": "Network",
-      "investigations": "Investigations"
+      "investigations": "Results"
     },
     "ipIntel": "IP Intelligence",
     "domainIntel": "Domain Intelligence",
@@ -90,8 +90,6 @@
     "open": "Open",
     "configured": "Configured",
     "notConfigured": "Not configured",
-    "phase": "Phase {{phase}}",
-    "comingSoon": "Coming in phase {{phase}}",
     "checkedAt": "Checked {{time}}",
     "units": {
       "B": "B",
@@ -114,28 +112,6 @@
   "dashboard": {
     "title": "Dashboard",
     "subtitle": "Overview of your system, security and recent activity — all read locally.",
-    "os": "Operating system",
-    "version": "Version {{v}}",
-    "build": "Build {{b}}",
-    "cpu": "Processor",
-    "coresThreads": "{{cores}} cores / {{threads}} threads",
-    "threadsOnly": "{{threads}} logical processors",
-    "ghz": "{{ghz}} GHz",
-    "ram": "Memory",
-    "disk": "System disk",
-    "usedOf": "{{used}} used ({{pct}}%)",
-    "publicIp": "Public IP",
-    "publicIpCheck": "Check public IP",
-    "publicIpNote": "External request to api.ipify.org — made only when you click.",
-    "publicIpBlocked": "Blocked by Offline Mode",
-    "publicIpHidden": "Not checked",
-    "localIp": "Local IP",
-    "noLocalIp": "No active adapter",
-    "networkStatus": "Network",
-    "networkUp": "Adapter connected",
-    "networkDown": "No active network adapter",
-    "networkLocalNote": "Based on local adapters — no internet probe is sent.",
-    "interfaces": "{{count}} active adapter(s)",
     "systemStatus": "System status",
     "quickTools": "Quick tools",
     "quickToolsSub": "Jump straight into the most used tools.",
@@ -143,15 +119,6 @@
     "recentActivitySub": "Your latest analyses on this machine.",
     "noActivity": "No activity yet",
     "noActivityHint": "Analyze a file or compute a hash — it will appear here.",
-    "systemOverview": "System overview",
-    "systemOverviewSub": "Live local performance.",
-    "cpuUsage": "CPU",
-    "ramUsage": "RAM",
-    "diskUsage": "Disk",
-    "processes": "Processes",
-    "uptime": "Uptime",
-    "cpuHistory": "CPU usage (last {{n}} samples)",
-    "sampling": "Sampling…",
     "quarantineCount": "Quarantine: {{count}} item(s)",
     "hero": {
       "details": "See details and how to fix",
@@ -164,15 +131,6 @@
       "daysAgo": "{{n}} days ago",
       "checkupStale": "Last full checkup {{when}} — time for a new one",
       "checkupLast": "Last full checkup: {{verdict}} ({{when}})"
-    },
-    "net": {
-      "title": "Network speed now",
-      "down": "Download",
-      "up": "Upload",
-      "sampling": "Measuring…",
-      "none": "No connected network adapter.",
-      "note": "Measured only while this page is open, from the connected adapters' own counters.",
-      "via": "Via:"
     }
   },
   "status": {
@@ -342,7 +300,7 @@
     "hashRepNeedsKey": "Add a VirusTotal or abuse.ch key in Settings to enable this (abuse.ch keys are free).",
     "hashRepOffline": "Blocked by Offline Mode",
     "reassessed": "Assessment updated with hash reputation",
-    "encryptedNotice": "This file is encrypted ({{scheme}}). Use Password Recovery to recover access to files you own.",
+    "encryptedNotice": "This file is encrypted ({{scheme}}). Its contents can't be checked without the password, so treat it with care if you didn't expect it.",
     "dropAnywhere": "Drop the file to scan it — it is only read, never opened.",
     "capa": {
       "found": "{{count}} capabilities found",
@@ -443,7 +401,6 @@
       "file_hash": "File hash",
       "none": "Nothing identifying (public reference data)",
       "email": "Email address",
-      "username": "Username",
       "url": "URL",
       "indicator": "The indicator in the link (IP, domain or hash)",
       "password_hash_prefix": "First 5 characters of the password’s SHA-1 fingerprint (never the password)"
@@ -455,7 +412,6 @@
       "reputation": "Reputation Center",
       "fileAnalyzer": "File Analyzer",
       "networkToolkit": "Network Toolkit",
-      "osint": "OSINT Workspace",
       "passwordCheck": "Password leak check"
     },
     "clearTitle": "Clear local data",
@@ -466,8 +422,7 @@
       "logs": "Delete application logs",
       "temp": "Delete temporary files",
       "intel_cache": "Clear cached intelligence",
-      "reports": "Delete all reports",
-      "cases": "Delete all cases"
+      "reports": "Delete all reports"
     },
     "confirmTitle": "Confirm deletion",
     "confirmBody": "“{{what}}” will be permanently deleted. This cannot be undone.",
@@ -487,7 +442,7 @@
     "language": "Language",
     "languageDesc": "Arabic uses a right-to-left layout.",
     "theme": "Theme",
-    "themeDark": "Deep navy",
+    "themeDark": "Dark",
     "themeLight": "Light",
     "themeSystem": "Match Windows",
     "startPage": "Start page",
@@ -516,7 +471,6 @@
     "engineStatus": {
       "available": "Available",
       "unavailable": "Unavailable",
-      "planned": "Planned",
       "bundled": "Included"
     },
     "builtin": "Built-in static analyzer",
@@ -545,7 +499,11 @@
     "update": {
       "check": "Check for updates",
       "install": "Download and install",
-      "phase": { "download": "Downloading…", "verify": "Checking the SHA-256…", "launch": "Starting the installer; the app will close and come back" },
+      "phase": {
+        "download": "Downloading…",
+        "verify": "Checking the SHA-256…",
+        "launch": "Starting the installer; the app will close and come back"
+      },
       "available": "New version available: {{version}}",
       "open": "Open the download page",
       "upToDate": "Up to date (latest: {{version}})",
@@ -684,19 +642,7 @@
     "subnet_too_large": "The network is too large (maximum /24).",
     "security_log_needs_admin": "The Security log can only be read with administrator rights: Windows restricts it because it contains logon and audit records. Run Nakhla Cyber as administrator to view it.",
     "ps_history_missing": "No PowerShell history file exists for this user.",
-    "invalid_mode": "Choose a recovery mode.",
-    "invalid_mask": "The pattern contains characters that are not allowed.",
-    "engine_not_configured": "No recovery engine is configured. Set the path to John the Ripper or hashcat in Settings.",
-    "engine_path_missing": "The configured engine executable no longer exists.",
-    "engine_check_failed": "That file is not a working recovery engine.",
-    "engine_run_failed": "The recovery engine failed to run.",
-    "authorization_required": "You must confirm you are authorized before starting.",
-    "wordlist_not_found": "The selected wordlist file was not found.",
-    "case_not_found": "This case no longer exists.",
-    "note_not_found": "This note no longer exists.",
     "report_not_found": "This report no longer exists.",
-    "invalid_osint_target": "This value isn't valid for the selected target type.",
-    "terminal_unavailable": "Could not open Windows Terminal or PowerShell.",
     "not_readable": "This setting could not be read on this device.",
     "not_supported": "Not supported on this device (for example, legacy BIOS).",
     "needs_admin": "Can only be read with administrator rights.",
@@ -709,16 +655,7 @@
     "not_an_email": "This doesn't look like an email (no From/Subject/Received headers).",
     "email_expired": "This email is no longer in memory — check it again.",
     "watch_failed": "The Downloads folder could not be watched.",
-    "evtx_expected": "Choose a Windows event log file (.evtx).",
-    "not_a_folder": "This is not a folder.",
-    "elevation_cancelled": "Administrator permission was not given, so this computer’s logs were not scanned.",
-    "capture_elevation_cancelled": "Administrator permission was not given, so nothing was captured.",
-    "capture_failed": "The capture could not be completed.",
-    "not_a_capture": "This file is not a packet capture (pcap / pcapng).",
-    "file_too_large": "The file is too large for this analysis.",
     "no_wifi_adapter": "No Wi-Fi adapter on this computer",
-    "nmap_missing": "Nmap is not installed.",
-    "nmap_target_not_local": "Only private addresses or networks this computer is attached to can be scanned.",
     "fim_not_folder": "This is not a folder or it cannot be opened.",
     "fim_folder_missing": "The watched folder no longer exists or cannot be opened.",
     "fim_not_found": "This watch no longer exists.",
@@ -732,16 +669,8 @@
     "qr_image_too_large": "The image is too large to check (over 20 MB or 50 megapixels).",
     "qr_clipboard_empty": "There is no image on the clipboard. Copy a screenshot or an image first (for example Win+Shift+S).",
     "qr_decode_failed": "The image couldn't be read.",
-    "hash_extract_failed": "Couldn’t read the hash from this file. Make sure it is a complete, valid archive/document.",
-    "hash_extractor_missing": "John’s hash extractor for this file type wasn’t found next to john.exe (e.g. rar2john.exe). Re-extract the John \"jumbo\" download so its run/ folder is complete, then pick john.exe again.",
-    "hash_extractor_needs_john": "To recover this file, also set the path to John the Ripper: its hash extractors (rar2john, zip2john…) are needed to prepare the file — even when hashcat does the work.",
-    "hash_extractor_script": "This file type (7z / PDF / Office) needs a script extractor that requires Perl or Python. Install it, or extract the hash yourself and open the hash file instead.",
-    "hashcat_type_unsupported": "hashcat can’t be mapped to this file’s hash type automatically. Use John the Ripper for this file instead.",
-    "evidence_not_found": "This evidence item no longer exists.",
     "schedule_dev_build": "Scheduling needs the installed (or portable) Nakhla Cyber, not a development build.",
-    "schedule_failed": "Windows Task Scheduler refused the change. Try again, or check that Task Scheduler is running.",
-    "throughput_unavailable": "The network counters can't be read on this computer.",
-    "wordlists_full": "Up to 50 wordlists can be remembered. Remove one first."
+    "schedule_failed": "Windows Task Scheduler refused the change. Try again, or check that Task Scheduler is running."
   },
   "defender": {
     "status": {
@@ -904,10 +833,6 @@
       "reputation:virustotal": "VirusTotal",
       "reputation:abuseipdb": "AbuseIPDB",
       "reputation:shodan": "Shodan",
-      "osint:ct": "Certificate Transparency (crt.sh)",
-      "osint:wayback": "Wayback Machine",
-      "osint:github": "GitHub API",
-      "osint:emailDns": "Mail domain DNS",
       "reputation:malwarebazaar": "MalwareBazaar (abuse.ch)",
       "reputation:urlhaus": "URLhaus (abuse.ch)",
       "reputation:threatfox": "ThreatFox (abuse.ch)"
@@ -999,16 +924,8 @@
     "indicators": "Indicators",
     "hostingHint": "Hosting / data center (per AbuseIPDB usage type)",
     "globe": {
-      "title": "On the globe",
-      "sub": "Where the network behind this address is registered or hosted (usually a data centre or the ISP) — never a person's home. Day and night are shaded for the current time.",
-      "recenter": "Back to the location",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "hint": "Drag to rotate · arrow keys and + / − work too",
-      "localTime": "Local time there now: {{time}}",
-      "credit": "Imagery: NASA Blue Marble and Black Marble (public domain), bundled with Nakhla — the globe itself needs no Internet.",
-      "aria": "Globe marking the approximate location {{place}} at {{coords}}",
-      "unavailable": "The 3D globe can't be shown on this device (WebGL 2 isn't available). The coordinates are in the location card."
+      "title": "Location",
+      "sub": "Where the network behind this address is registered or hosted (usually a data centre or the ISP), never a person's home."
     }
   },
   "domainintel": {
@@ -1074,14 +991,12 @@
       "tasks": "Scheduled tasks",
       "users": "Users",
       "software": "Installed software",
-      "events": "Event logs",
       "usb": "USB history",
       "history": "PowerShell history"
     },
     "count": "{{shown}} of {{total}}",
     "source": {
-      "powershell": "Windows (PowerShell)",
-      "procfs": "Linux (/proc)"
+      "powershell": "Windows (PowerShell)"
     },
     "elevated": "Administrator",
     "standardUser": "Standard user",
@@ -1126,31 +1041,8 @@
       "version": "Version",
       "publisher": "Publisher",
       "installed": "Installed",
-      "scope": "Scope",
-      "device": "Device",
-      "serial": "Serial",
-      "vendorProduct": "Vendor / product",
-      "time": "Time",
-      "level": "Level",
-      "provider": "Source",
-      "message": "Message"
-    },
-    "eventLog": "Log",
-    "levels": "Levels",
-    "level": {
-      "1": "Critical",
-      "2": "Error",
-      "3": "Warning",
-      "4": "Information"
-    },
-    "maxEvents": "Max events",
-    "loadEvents": "Load events",
-    "noEvents": "No matching events",
-    "securityLogNote": "The Security log (logons, audit) is readable only with administrator rights.",
-    "psHistory": "PowerShell command history",
-    "psHistoryWarning": "This history can contain sensitive values typed on the command line (passwords, tokens). It is shown here only; Nakhla Cyber never stores or logs it.",
-    "show": "Show history",
-    "historyCount": "last {{shown}} of {{total}} commands"
+      "scope": "Scope"
+    }
   },
   "net": {
     "title": "Network Toolkit",
@@ -1249,22 +1141,16 @@
   },
   "reports": {
     "title": "Reports",
-    "subtitle": "Reports generated locally from your cases.",
+    "subtitle": "Checkup reports saved on this device.",
     "generate": "Generate report",
     "format": "Format",
-    "language": "Report language",
-    "includeNotes": "Include analyst notes",
-    "includeTimeline": "Include timeline",
-    "includeMachine": "Include machine information (OS, host name)",
-    "machineNote": "Off by default: reports should not reveal your computer unless you choose.",
-    "generated": "Report created",
     "empty": "No reports yet",
-    "emptyHint": "Open a case and use its Report tab.",
+    "emptyHint": "Run a full checkup and save the result as a report.",
     "open": "Open",
     "reveal": "Show in folder",
     "delete": "Delete",
     "col": {
-      "case": "Case",
+      "case": "Report",
       "format": "Format",
       "language": "Language",
       "created": "Created",
@@ -1276,106 +1162,18 @@
       "json": "JSON",
       "csv": "CSV (IOCs)",
       "stix": "STIX 2.1"
-    },
-    "iocOnly": "Indicator export: hashes, IP addresses, domains, URLs, email addresses and file names from this case’s evidence (no notes or timeline). STIX 2.1 imports into MISP, OpenCTI and other threat-intelligence platforms."
-  },
-  "report": {
-    "title": "Investigation report",
-    "generated": "Generated {{time}}",
-    "caseInfo": "Case information",
-    "caseId": "Case ID",
-    "caseName": "Name",
-    "status": "Status",
-    "created": "Created",
-    "updated": "Updated",
-    "tags": "Tags",
-    "modules": "Modules used",
-    "findings": "Findings",
-    "indicators": "Indicators",
-    "evidence": "Evidence",
-    "notes": "Analyst notes",
-    "timeline": "Timeline",
-    "machine": "Machine information",
-    "os": "Operating system",
-    "arch": "Architecture",
-    "hostname": "Host name",
-    "appVersion": "Nakhla Cyber version",
-    "item": "Item",
-    "verdict": "Assessment",
-    "source": "Source",
-    "kind": "Type",
-    "value": "Value",
-    "added": "Added",
-    "none": "None",
-    "footer": "Generated locally by Nakhla Cyber. Heuristic findings can be false positives; review the evidence.",
-    "module": {
-      "fileAnalyzer": "File Analyzer",
-      "ipIntel": "IP Intelligence",
-      "domainIntel": "Domain Intelligence",
-      "reputation": "Reputation Center",
-      "hunt": "Threat Hunting",
-      "forensics": "Windows Forensics",
-      "networkToolkit": "Network Toolkit",
-      "manual": "Manual",
-      "quarantine": "Quarantine",
-      "osint": "OSINT Workspace",
-      "traffic": "Network traffic",
-      "nmap": "Service scan (Nmap)"
     }
   },
+  "report": {
+    "generated": "Generated {{time}}",
+    "findings": "Findings"
+  },
   "hunt": {
-    "title": "Threat Hunting",
-    "subtitle": "Search an indicator across your cases, quarantine, history and this computer.",
-    "placeholder": "IP, domain, hash, file or process name…",
-    "search": "Hunt",
-    "searching": "Searching local sources…",
-    "localOnly": "Hunting is 100% local: nothing is sent anywhere.",
-    "type": {
-      "ip": "IP address",
-      "domain": "Domain",
-      "hash": "Hash",
-      "text": "Text"
-    },
-    "summary": "{{count}} hit(s) · {{time}}",
-    "noHits": "No matches in local sources",
-    "tab": {
-      "search": "Search",
-      "persistence": "Persistence review"
-    },
-    "source": {
-      "case": "Case",
-      "quarantine": "Quarantine",
-      "activity": "Activity",
-      "network_log": "Network activity",
-      "process": "Process",
-      "connection": "Connection",
-      "service": "Service",
-      "startup": "Startup",
-      "task": "Scheduled task",
-      "yara_rule": "YARA rule"
-    },
-    "sourcesSearched": "Sources searched",
-    "timeline": "Timeline of hits",
-    "col": {
-      "source": "Source",
-      "match": "Match",
-      "detail": "Detail",
-      "time": "Time"
-    },
-    "persistenceDesc": "Programs set to start automatically, with location notes for review. Notes are prompts, not verdicts.",
-    "load": "Review persistence",
-    "noItems": "No autostart entries found",
     "flag": {
       "userFolder": "Runs from a user or temporary folder",
       "outsideSystem": "Runs from outside Windows / Program Files",
       "scriptHost": "Started through a script or system launcher"
-    },
-    "kind": {
-      "startup": "Startup",
-      "task": "Scheduled task",
-      "service": "Service"
-    },
-    "ownTask": "Nakhla's scheduled checkup"
+    }
   },
   "devsec": {
     "title": "Device Security",
@@ -1589,14 +1387,6 @@
       "title": "Offline Mode",
       "text": "When on, Nakhla refuses every internet request before it happens. Everything local keeps working. Turn it off only when you want an online lookup."
     },
-    "timeline": {
-      "title": "Timeline",
-      "text": "Everything related to your search, ordered by time, so you can see what happened first and what followed."
-    },
-    "ps_history": {
-      "title": "PowerShell history",
-      "text": "Commands previously typed in PowerShell on this account. Attackers who get in often run commands here, so unfamiliar lines deserve a look."
-    },
     "capa": {
       "title": "capa — program capabilities",
       "text": "capa, a free tool by Mandiant (Google), reads a program's code and recognises what it is able to do — for example read files, connect to the internet, or inject code into other programs. It never runs the program. Having a capability doesn't mean it is used maliciously; it helps you understand the program."
@@ -1621,25 +1411,9 @@
       "title": "What does watching downloads do?",
       "text": "When a download finishes, Nakhla checks it the same way as \"Scan a file\": it reads the file without opening or running it. You get a notification only if something looks suspicious. It works only while Nakhla is open and never moves or deletes files."
     },
-    "event_logs": {
-      "title": "What are event logs?",
-      "text": "Windows records what happens on the computer — sign-ins, new services, scripts, security changes — in event logs. Attackers leave traces there. Hayabusa checks those records against more than 4,000 community detection rules (Sigma) and lists matches. A match is a lead to investigate, not proof of an attack."
-    },
-    "memory_implants": {
-      "title": "What is a memory implant?",
-      "text": "Some malware never saves a program to disk. Instead it hides its code inside a normal running program — for example by replacing it (\"process hollowing\") or injecting code into it. File scanners cannot see this. HollowsHunter compares each running program with its file on disk and looks for code that should not be there."
-    },
     "attack": {
       "title": "What is MITRE ATT&CK?",
       "text": "A public catalogue of the techniques attackers use, grouped by the stage of an attack — from getting in, to staying hidden, to stealing data. Mapping matches to it shows which stages of an attack may have happened."
-    },
-    "packet_capture": {
-      "title": "What is a packet capture?",
-      "text": "Everything a computer sends or receives on a network travels in small packets. A capture records them for a short time so they can be examined: which devices talk, to whom, with which protocol, and whether it is encrypted. Nakhla reads only what travels in the clear (like website names in HTTPS handshakes) and never decrypts anything."
-    },
-    "service_scan": {
-      "title": "What does a service scan show?",
-      "text": "Every program that accepts network connections listens on a \"port\". A service scan knocks on the common ports of each device and records which ones answer and which program answers (for example a printer's web page, file sharing or remote desktop). Open ports are not a problem in themselves — the question is whether each one should be open."
     },
     "file_integrity": {
       "title": "What is file integrity monitoring?",
@@ -2345,7 +2119,14 @@
     "listCapped": "Showing {{shown}} of {{total}} changes."
   },
   "checkup": {
-    "firstRun": {"title": "Two steps that keep you safe without effort", "sub": "Both optional; change them later in Settings.", "watch": "Check every file I download", "watchOn": "Downloads watch is on", "weekly": "Check my PC every week (Saturday 10:00)", "later": "Later"},
+    "firstRun": {
+      "title": "Two steps that keep you safe without effort",
+      "sub": "Both optional; change them later in Settings.",
+      "watch": "Check every file I download",
+      "watchOn": "Downloads watch is on",
+      "weekly": "Check my PC every week (Saturday 10:00)",
+      "later": "Later"
+    },
     "title": "Full checkup",
     "subtitle": "One click: device security, signs of tampering, browser extensions, Wi-Fi and watched folders — in plain words.",
     "ready": "Ready when you are",

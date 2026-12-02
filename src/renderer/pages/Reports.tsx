@@ -32,7 +32,7 @@ export function Reports() {
             rowKey={(r) => r.id}
             rows={list}
             columns={[
-              { key: 'c', label: t('reports.col.case'), render: (r) => <div><Ltr mono className="small">{r.caseId}</Ltr><div>{r.caseName}</div></div> },
+              { key: 'c', label: t('reports.col.case'), render: (r) => <div>{r.caseId !== 'checkup' && <Ltr mono className="small">{r.caseId}</Ltr>}<div>{r.caseName}</div></div> },
               { key: 'f', label: t('reports.col.format'), render: (r) => <Badge tone="blue">{t(`reports.formatName.${r.format}`)}</Badge> },
               { key: 'l', label: t('reports.col.language'), render: (r) => (r.language === 'ar' ? 'العربية' : 'English') },
               { key: 'd', label: t('reports.col.created'), render: (r) => <span className="small nowrap">{formatDateTime(locale, r.createdAt)}</span> },

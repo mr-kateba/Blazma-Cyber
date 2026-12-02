@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import type { ActivityEntry, SecurityStatus, SystemSnapshot } from '../../shared/api';
 import type { CheckupSummary } from '../../core/checkup';
-import { Card, Dot, EmptyState, IconTile, Ltr, Skeleton, usePoll, type Tone } from '../components/ui';
+import { Card, Dot, EmptyState, Ltr, Skeleton, usePoll, type Tone } from '../components/ui';
 import { useApp } from '../components/AppContext';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatDateTime } from '../format';
@@ -86,6 +86,9 @@ const TOOLS: Tool[] = [
   { id: 'networkTools', icon: Network, tone: 'green', to: 'network-toolkit' },
   { id: 'fileIntegrity', icon: FolderCheck, tone: 'green', to: 'file-integrity' },
 ];
+
+/** Forensics activity stores the tab id as its subject; show the tab's name instead. */
+const FORENSICS_TABS = ['processes', 'connections', 'services', 'drivers', 'startup', 'tasks', 'users', 'software', 'usb', 'history'];
 
 const ACTIVITY_ICON: Partial<Record<ActivityEntry['kind'], LucideIcon>> = {
   file_analysis: FileSearch, hash_file: Hash, defender_scan: ShieldCheck, yara_scan: FileSearch, quarantine: ShieldCheck, restore: RefreshCw,
@@ -206,7 +209,7 @@ export function Dashboard() {
                   <div key={a.id} className="row line-row">
                     <Icon size={16} />
                     <span style={{ width: 130 }} className="small">{t(`activity.kind.${a.kind}`)}</span>
-                    <span className="small" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><Ltr>{a.subject}</Ltr></span>
+                    <span className="small" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.kind === 'forensics' && FORENSICS_TABS.includes(a.subject) ? t(`forensics.tab.${a.subject}`) : <Ltr>{a.subject}</Ltr>}</span>
                     <span className="tiny dim nowrap">{formatDateTime(locale, a.timestamp)}</span>
                   </div>
                 );

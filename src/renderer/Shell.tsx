@@ -253,6 +253,11 @@ export function Shell() {
   const [version, setVersion] = useState<string | null>(null);
   useEffect(() => void window.blazma.app.info().then((i) => setVersion(i.version)), []);
   const { page, navigate, settings, updateSettings, viewSeq, openWith } = useApp();
+  // Each page opens at its top, not at the scroll position the previous page was left at.
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [page, viewSeq]);
   // The scheduled-checkup task started (or woke) Nakhla: open the full checkup and run it.
   useEffect(() => {
     const go = () => void window.blazma.checkup.takeScheduled().then((r) => r.ok && r.data && openWith('checkup', '', 'autorun'));
@@ -340,7 +345,7 @@ export function Shell() {
           </div>
         </aside>
 
-        <main className="main">
+        <main className="main" ref={mainRef}>
           <Suspense fallback={<div className="page" aria-busy="true"><Skeleton w={260} h={28} /></div>}>
             <Page key={`${page}:${viewSeq}`} id={page} />
           </Suspense>

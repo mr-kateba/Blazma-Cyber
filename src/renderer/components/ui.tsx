@@ -89,7 +89,7 @@ export function Notice({ tone = 'blue', icon: Icon = Info, children }: { tone?: 
   return (
     <div className={`notice tone-${tone}`}>
       <Icon size={16} />
-      <div>{children}</div>
+      <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
     </div>
   );
 }
