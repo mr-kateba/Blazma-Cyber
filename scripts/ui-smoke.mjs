@@ -100,12 +100,24 @@ try {
   await win.locator('.page-title').first().waitFor();
   await shot('en-light-password-check.png');
   docShot('en-light-password-check.png', 'password-check-light-en.png');
+  for (const p of PAGES.filter((x) => ['dashboard', 'file-analyzer', 'checkup', 'settings-appearance'].includes(x.id))) {
+    await nav('en', p.key);
+    await win.locator('.page-title').first().waitFor();
+    await shot(`en-light-${p.id}.png`);
+  }
+  await win.getByRole('button', { name: 'العربية' }).click().catch(() => {});
+  await nav('ar', 'nav.dashboard');
+  await win.locator('.page-title').first().waitFor();
+  await shot('ar-light-dashboard.png');
+  await win.evaluate(() => document.querySelector('.tool-rows')?.scrollIntoView());
+  await shot('ar-light-dashboard-tools.png');
 
   assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every((w) => { const b = w.getBounds(); return b.x + b.width < -10000 || b.y + b.height < -10000 || !w.isVisible(); })), true, 'every window stays off-screen');
   assert.deepEqual(errors, [], `renderer errors:\n${errors.join('\n')}`);
   console.log(`UI smoke test passed (${PAGES.length} pages). Screenshots in screenshots-tmp/${writeDocs ? ' and docs/screenshots/' : ''}`);
 } catch (e) {
   if (win) await win.screenshot({ path: join(out, 'failure.png') }).catch(() => {});
+  if (errors.length) console.error(`renderer errors:\n${errors.join('\n')}`);
   throw e;
 } finally {
   await app.close();
