@@ -6,7 +6,7 @@ import { useApp } from './AppContext';
 
 export type Tone = 'blue' | 'cyan' | 'green' | 'amber' | 'red' | 'purple' | 'gray';
 const TONE_VAR: Record<Tone, string> = {
-  blue: 'var(--primary)', cyan: 'var(--cyan)', green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)', purple: 'var(--purple)', gray: 'var(--text-3)',
+  blue: 'var(--accent-text)', cyan: 'var(--cyan)', green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)', purple: 'var(--purple)', gray: 'var(--text-3)',
 };
 
 export function Card({ title, subtitle, icon, tone = 'blue', actions, children, className = '', style, explain }: {

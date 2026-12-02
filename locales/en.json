@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Nakhla Cyber",
-    "tagline": "Security • Forensics • Intelligence",
+    "tagline": "Home security for Windows",
     "version": "v{{version}}",
     "footer": "Local-first • No telemetry • Authorized use",
     "byline": "By {{author}}"
@@ -605,6 +605,7 @@
     }
   },
   "errors": {
+    "update_portable": "This is a portable copy: download the new portable zip from the release page and replace the folder.",
     "update_hash_mismatch": "The downloaded file does not match the published SHA-256; it was deleted and not run",
     "update_unverified": "No published SHA-256 to verify the installer; it will not run",
     "update_download_failed": "Could not download the update",
@@ -1658,7 +1659,7 @@
     "simple": "Simple",
     "simpleHint": "The essentials: device security, scan a file, check a link. Plain explanations.",
     "expert": "Expert",
-    "expertHint": "Every module: forensics, network, YARA, OSINT, cases and reports.",
+    "expertHint": "All tools: Wi-Fi, ports, YARA, forensics and reports.",
     "switchToExpert": "Show all tools (expert mode)",
     "switchToSimple": "Simple mode",
     "current": "Mode: {{mode}}",

@@ -1,6 +1,6 @@
-# Contributing to Blazma Cyber
+# Contributing to Nakhla Cyber
 
-Thank you for helping build a privacy-first, bilingual security workbench.
+Thank you for helping build a private, bilingual home-defence app for Windows.
 
 ## Before you start
 Read **ENGINEERING.md** (engineering rules) and **docs/ARCHITECTURE.md**. The most important rules:
@@ -10,7 +10,7 @@ Read **ENGINEERING.md** (engineering rules) and **docs/ARCHITECTURE.md**. The mo
 3. Every user-visible string goes in **both** `locales/en.json` and `locales/ar.json`.
 4. Use CSS logical properties; wrap technical values in `<Ltr>`.
 5. No shell strings built from input. External requests only through `NetworkGate`.
-6. Never log secrets, recovered passwords or file contents.
+6. Never log secrets or file contents.
 
 ## Workflow
 ```bash
@@ -23,7 +23,7 @@ Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, 
 ## Tests
 - Add unit tests for validation, parsing and anything security-relevant.
 - Network tests must use mocks or localhost — never random public targets.
-- For UI changes, run `node scripts/ui-smoke.mjs` (Linux: `xvfb-run -a …`) and check both languages.
+- For UI changes, run `node scripts/ui-smoke.mjs` (off-screen) and check both languages.
 
 ## Dependencies
 Justify every new dependency: license, maintenance, security, size. Record it in
@@ -35,5 +35,5 @@ target third-party accounts or services, evade security controls, or weaken Wind
 will not be accepted.
 
 ## License of contributions
-Blazma Cyber is licensed under GPL-3.0-or-later. By submitting a contribution you agree that it is
+Nakhla Cyber is licensed under GPL-3.0-or-later. By submitting a contribution you agree that it is
 licensed under the same terms. Only add dependencies whose licenses are GPL-3.0-compatible.

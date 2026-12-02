@@ -108,9 +108,17 @@ function createWindow() {
       allowRunningInsecureContent: false,
       spellcheck: false,
       devTools: !app.isPackaged,
+      // Off-screen test runs keep painting although nobody can see the window.
+      backgroundThrottling: !offscreen,
     },
   });
-  win.once('ready-to-show', () => !scheduledLaunch && !offscreen && win?.show());
+  win.once('ready-to-show', () => {
+    if (scheduledLaunch) return;
+    if (!offscreen) return win?.show();
+    // Tests/screenshots: "shown" far outside every monitor, without focus or a taskbar button.
+    win?.setPosition(-32000, -32000);
+    win?.showInactive();
+  });
   win.on('closed', () => (win = null));
   if (DEV_URL) void win.loadURL(DEV_URL);
   else void win.loadFile(RENDERER_INDEX);

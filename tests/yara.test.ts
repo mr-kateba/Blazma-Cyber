@@ -32,7 +32,7 @@ describe('YARA output parsing', () => {
 });
 
 // Integration tests against the REAL engine; skipped when yr is not available.
-const YR = process.env.BLAZMA_TEST_YR;
+const YR = process.env.NAKHLA_TEST_YR || process.env.BLAZMA_TEST_YR;
 describe.skipIf(!YR || !existsSync(YR))('YARA-X integration (real engine)', () => {
   let work: string;
   let svc: YaraService;

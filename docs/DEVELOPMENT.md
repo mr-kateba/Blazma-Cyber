@@ -2,7 +2,7 @@
 
 ## Requirements
 - Node.js 20+ (22 LTS recommended) and npm
-- Windows 10/11 x64 for Windows-specific modules (the app also runs on Linux/macOS with those modules reported as unavailable)
+- Windows 10/11 x64
 
 ## Commands
 
@@ -16,24 +16,21 @@
 | `npm test` | Unit tests (vitest) |
 | `npm run check:locales` | Arabic/English key + placeholder parity |
 | `npm run check` | All of the above checks |
-| `node scripts/ui-smoke.mjs <file.exe>` | End-to-end test on the real app + screenshots (Linux: prefix `xvfb-run -a`) |
+| `node scripts/ui-smoke.mjs [--docs]` | End-to-end test on the real app, off-screen; screenshots to `screenshots-tmp/` (`--docs`: README images to `docs/screenshots/`) |
 | `npm run dist:win` | Build + Windows NSIS installer into `release/` (run on Windows) |
-| `npm run dist:dir` | Build + unpacked app for the current OS (`release/*-unpacked`) |
-| `node scripts/package-smoke.mjs [exe]` | Smoke-test a packaged build (Linux: prefix `xvfb-run -a`) |
-
-On Windows you can also use `.\Start-Blazma.ps1` (`-Install`, `-Dev`, `-SkipBuild`).
+| `npm run dist:dir` | Build + unpacked app (`release/win-unpacked`) |
+| `node scripts/package-smoke.mjs [exe]` | Smoke-test a packaged build |
 
 ## Tests
-- `npx vitest run` — unit tests (166 pass; 5 real-engine YARA tests are skipped unless
-  `BLAZMA_TEST_YR=/path/to/yr` is set, then 171 pass).
-- `xvfb-run -a node scripts/ui-smoke.mjs <sample.exe>` — drives the real Electron app through every
-  module in Arabic and English and refreshes `docs/screenshots/`. Optional: `BLAZMA_TEST_YR` (YARA-X
-  + quarantine flow) and `BLAZMA_TEST_ZIP` (a ZipCrypto archive for the password-recovery flow).
+- `npm test` — unit tests. Real-engine YARA tests are skipped unless `NAKHLA_TEST_YR=/path/to/yr`
+  (or the old `BLAZMA_TEST_YR`) is set; real-system Windows tests run with `NAKHLA_WIN_INTEGRATION=1`.
+- `node scripts/ui-smoke.mjs` — drives the real Electron app in Arabic and English with the window
+  kept off-screen and a temporary data folder.
 - Network tests use mocks/localhost only.
 
 ## Continuous integration
 `.github/workflows/ci.yml` runs on pushes to `main`, pull requests and manual dispatch:
-- **check** on `windows-latest` and `ubuntu-latest` — `npm run check`. On Windows this includes
+- **check** on `windows-latest` — `npm run check`. On Windows this includes
   `tests/windows-integration.test.ts`, which runs the real PowerShell scripts (system facts,
   Defender/firewall status, forensics collectors, network), Authenticode (a signed system binary
   and an unsigned script with a hostile file name), and a report-only Defender scan of the EICAR
@@ -62,9 +59,8 @@ Configuration: `electron-builder.yml`.
   integrity validation on, only load the app from `app.asar`. Because the inspector is disabled,
   Playwright's `electron.launch()` can't attach to a packaged build — `scripts/package-smoke.mjs`
   uses the Chromium DevTools protocol instead.
-- No `publish` target and no auto-update.
-- `npm run dist:win` must run on Windows; on Linux, `electron-builder --win --dir` works but the
-  NSIS uninstaller step needs Wine. CI builds it on Windows; install/uninstall is not yet tested.
+- No `publish` target. Updates: Settings → Check for updates → Download and install (SHA-256 verified).
+- `npm run dist:win` runs on Windows.
 - Code signing: set `CSC_LINK` / `CSC_KEY_PASSWORD` (or `WIN_CSC_*`) in the environment. Never
   commit certificates or passwords.
 
@@ -74,9 +70,9 @@ Configuration: `electron-builder.yml`.
    and register validated handlers in `src/main/ipc.ts`.
 3. Add the page in `src/renderer/pages`, remove `planned` from its `nav.ts` entry.
 4. Add every string to **both** `locales/en.json` and `locales/ar.json`.
-5. Add tests. Update docs/ROADMAP.md and ENGINEERING.md status.
+5. Add tests. Update ENGINEERING.md when a decision changes.
 
 ## Environment variables (development only)
-- `BLAZMA_DATA_DIR` — use an isolated data directory
+- `NAKHLA_DATA_DIR` — use an isolated data directory (`BLAZMA_DATA_DIR` still works)
+- `NAKHLA_OFFSCREEN=1` — keep the window off-screen and never show it (tests, screenshots)
 - `BLAZMA_FORCE_OFFLINE=1` — force Offline Mode on
-- `BLAZMA_E2E_WEBGL=1` — (ui-smoke) let Chromium use its software GPU so the globe's WebGL path runs on machines without a graphics driver

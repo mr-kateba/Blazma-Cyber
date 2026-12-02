@@ -294,7 +294,7 @@ table.data time {
   direction: ltr;
   line-height: 1.1;
   font-family: var(--font-head);
-  color: transparent;
+  color: var(--text);
 }
 .brand-tag {
   font-size: 11px;
@@ -461,7 +461,7 @@ table.data time {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--accent-text);
 }
 :root[dir='rtl'] .nav-section {
   letter-spacing: 0;
@@ -634,7 +634,7 @@ table.data time {
   height: 46px;
   border-radius: 4px;
   flex-shrink: 0;
-  color: var(--tile, var(--primary));
+  color: var(--tile, var(--accent-text));
   background: color-mix(in srgb, var(--tile, var(--primary)) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--tile, var(--primary)) 30%, transparent);
 }
@@ -744,7 +744,7 @@ table.data time {
   color: color-mix(in srgb, var(--tone) 80%, var(--text));
 }
 .tone-blue {
-  --tone: var(--primary);
+  --tone: var(--accent-text);
 }
 .tone-cyan {
   --tone: var(--cyan);
@@ -1814,7 +1814,7 @@ table.data tbody tr:hover td {
   border-radius: 4px;
   display: grid;
   place-items: center;
-  color: var(--tone, var(--primary));
+  color: var(--tone, var(--accent-text));
   background: color-mix(in srgb, var(--tone, var(--primary)) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--tone, var(--primary)) 35%, transparent);
 }

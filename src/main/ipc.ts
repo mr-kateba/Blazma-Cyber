@@ -45,7 +45,7 @@ import { logger, setLogLevel } from './services/logger';
 import { migrateLegacySchedule, removeSchedule, ScheduleError, scheduleStatus, setSchedule } from './services/schedule';
 import { sanitizeSchedule } from '../core/schedule';
 import type { ScheduledRun } from './scheduled-run';
-import { dataDir, portableDataDir, subDir } from './services/paths';
+import { dataDir, dataDirOverride, portableDataDir, subDir } from './services/paths';
 
 const MAX_TEXT = 1024 * 1024;
 const TASK_ID_RE = /^[a-zA-Z0-9-]{1,64}$/;
@@ -199,6 +199,8 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
   handle('app:installUpdate', async () => {
     const inst = pendingInstaller();
     if (!inst) return fail('invalid_input');
+    // A portable copy is updated by replacing its folder with the new zip, never by the installer.
+    if (!dataDirOverride() && portableDataDir() !== null) return fail('update_portable');
     if (installing) return fail('busy');
     installing = true;
     try {

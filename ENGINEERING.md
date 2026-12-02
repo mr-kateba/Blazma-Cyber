@@ -1,4 +1,4 @@
-# ENGINEERING.md — Blazma Cyber engineering guide
+# Nakhla Cyber engineering guide
 
 Persistent guide for anyone working in this repository. Read it before changing code.
 Update it whenever an architectural decision changes.
@@ -10,11 +10,11 @@ THIRD-PARTY-NOTICES.md) stay exactly as they are.
 
 ## Product vision
 
-Blazma Cyber (Security • Forensics • Intelligence) is a **privacy-first, local-first, bilingual
-(Arabic/English) Windows cybersecurity workbench**. It combines defensive security, static file
-analysis, forensics, network diagnostics, intelligence and authorized password recovery in one
-desktop GUI. It integrates mature engines (Microsoft Defender, YARA-X, …) through adapters instead
-of re-implementing them. No account, no activation, no telemetry.
+Nakhla Cyber (formerly Blazma Cyber) is a **private, local-first, bilingual (Arabic/English)
+home-defence app for Windows 10/11**: a one-click checkup of the PC, file and link checks, and the
+Windows security settings that matter, explained plainly. It drives mature engines (Microsoft
+Defender, YARA-X, capa, DIE) through adapters instead of re-implementing them. No account, no
+activation, no telemetry.
 
 ## Non-negotiable rules
 
@@ -62,7 +62,6 @@ IOC extraction, detection model, i18n, redaction). It is the most heavily tested
 ## Directory structure
 
 ```
-Start-Blazma.ps1         PowerShell launcher (checks prerequisites, never installs silently)
 locales/                 en.json, ar.json — ALL user-visible text
 src/core/                pure logic (no Electron), unit-tested
 src/shared/api.ts        typed IPC contract (BlazmaApi, Settings, result types)
@@ -71,7 +70,7 @@ src/preload/             sandboxed bridge (bundled to a single CJS file)
 src/renderer/            React UI: components/ (design system), pages/, nav.ts, styles/theme.css
 tests/                   vitest unit tests
 scripts/                 build-main, dev, check-locales, ui-smoke (E2E on real Electron)
-docs/                    ARCHITECTURE, ROADMAP, DEVELOPMENT, screenshots/
+docs/                    ARCHITECTURE, DEVELOPMENT, screenshots/
 ```
 
 ## Coding conventions
@@ -99,9 +98,9 @@ API keys only via Electron `safeStorage` (DPAPI) — refuse to store if encrypti
 ## Testing rules
 
 - `npm run check` = typecheck + unit tests + locale parity. Must pass before committing.
-- `xvfb-run -a node scripts/ui-smoke.mjs <sample.exe>` runs the real app end-to-end (Linux) and
-  refreshes `docs/screenshots/`. Set `BLAZMA_TEST_YR=/path/to/yr` to also run the YARA-X +
-  quarantine flow and the real-engine tests in `tests/yara.test.ts`.
+- `node scripts/ui-smoke.mjs` runs the real app end-to-end off-screen (window never shown) with a
+  temporary data folder and writes screenshots to the ignored `screenshots-tmp/`;
+  `node scripts/ui-smoke.mjs --docs` refreshes the README images in `docs/screenshots/`.
 - CI (`.github/workflows/ci.yml`) runs the checks on real Windows, including
   `tests/windows-integration.test.ts` (real PowerShell/Defender/Authenticode), the UI E2E and the installer build.
 - Never commit the EICAR test string contiguously: assemble it at runtime from two halves
@@ -119,37 +118,16 @@ API keys only via Electron `safeStorage` (DPAPI) — refuse to store if encrypti
 - ReversingLabs YARA rules (MIT) are vendored in engines/rules/ (pinned commit, compiled and
   false-positive-checked with YARA-X); they install as a read-only "pack" (can be disabled, not deleted).
 
-## Current implementation status (keep in sync with docs/ROADMAP.md)
+## What the app covers (2.0)
 
-- DONE: project foundation, hardened Electron shell, design system, bilingual i18n + RTL/LTR,
-  first-launch language picker, dashboard (real local data; Windows data via PowerShell),
-  settings, structured redacted logging, secure API-key storage, Offline Mode + Network Activity,
-  clear-data controls, File Analyzer (static: hashes, type, PE, entropy, IOCs, strings, signature
-  on Windows, combined assessment), Hash Lab (text/file/verify/identify/compare), launcher,
-  Quarantine (neutralized, verified restore), YARA-X adapter + rule manager (tested with real yr 1.20.0),
-  Security Center (Defender scans/history/quarantine UI),
-  IP / Domain Intelligence + Reputation Center (RDAP, DNS, Team Cymru ASN, TLS, ipinfo, Tor,
-  VirusTotal/AbuseIPDB/Shodan), hash-only file reputation, Windows Forensics (read-only collectors,
-  Linux /proc fallbacks), Network Toolkit (ping/trace/DNS/ports/routes/ARP/discovery with
-  authorization confirmation), Password Recovery (encrypted-file detection + bring-your-own
-  John/hashcat engine, authorization required, results never logged), Cases (evidence/notes/timeline),
-  Reports (escaped HTML with strict CSP, JSON, PDF via offline printToPDF), Threat Hunting
-  (cross-module correlation + persistence review), OSINT workspace (CT, Wayback, GitHub, mail-domain DNS,
-  gated pivot links, provenance on every source; accounts with a username on 301 social networks + 338 other sites via WhatsMyName rules).
-  Phases A–D (docs/ROADMAP.md): simple mode + explanations, Device Security Score, bundled engines
-  (YARA-X, capa, DIE, ReversingLabs rules), "Check an email" (local phishing analysis),
-  "Was my password leaked?" (HIBP k-anonymity), abuse.ch reputation (MalwareBazaar/URLhaus/ThreatFox).
-  Phase E: system proxy, signs of tampering, browser extensions audit, Downloads watcher,
-  Hayabusa event-log hunting, HollowsHunter memory scan.
-  Phase G (v1.1.0): device manufacturers (offline OUI), network traffic (pcap/pcapng + pktmon/dumpcap
-  capture), Wi-Fi Center, Nmap service scan (user-installed), light theme, smart search (Ctrl+K),
-  file integrity monitor.
-- Latest audit: docs/AUDIT-REPORT.md (3 bugs found and fixed; weaknesses and proposed features listed).
-- Released: v1.0.0, v1.0.1, v1.1.0 (Phase G), v1.1.1 (Phase H: recovery resource control, new-device watch, icon/stop-early fixes), v1.1.2 (Phase I: checkup report, Outlook .msg, QR Code Check), v1.1.3 (encrypted-file detection reads RAR/7z/Office structures), v1.1.4 (recovery extracts the hash with *2john before running the engine), v1.1.5 (accent change), v1.1.6 (the Blazma family orange/graphite palette, family README header and Authorship rule), v1.1.7 (IP globe, online by default), v1.1.8 (chain of custody, scheduled checkup, network speed), v1.1.9 (wordlist manager) — 2026-10. NOT YET: signed installer.
-- Verified on Linux (Xvfb) locally and on real Windows (Server 2025, build 26100) in CI: PowerShell
-  facts, Defender status + EICAR file scan, Authenticode, forensics, network, full UI E2E, NSIS build.
-  Not yet verified: Windows 10/11 desktop specifics (title-bar overlay, launcher, installer
-  install/uninstall), Defender quick/full scans, real John/hashcat runs.
+Checkup (with weekly schedule and report), Device Security Score + signs of tampering, Security
+Center (Defender scans and quarantine), File Analyzer (static analysis, hash lookup and checksum
+verification), YARA rules, browser extensions audit, startup apps, file integrity, Downloads watch,
+link/domain and IP checks, email and QR checks, password leak check (k-anonymity), Wi-Fi, open
+ports, network toolkit, read-only Windows forensics, reports, Privacy Center with Offline Mode,
+verified in-app update. Tools outside home defence (password recovery, OSINT, traffic capture,
+Nmap, event-log hunting, memory scan, cases, threat hunting, hash lab) were removed in 2.0.
+
 - PowerShell children never inherit PSModulePath (pwsh's value breaks Windows PowerShell 5.1 modules).
 
 ## Important decisions
@@ -173,7 +151,6 @@ API keys only via Electron `safeStorage` (DPAPI) — refuse to store if encrypti
 | 2026-09 | Forensics scripts are query-only (tested against a deny-list of state-changing cmdlets) | Forensics must never alter the evidence |
 | 2026-09 | Locale-independent sources: CIM/Get-* objects, SIDs (S-1-5-32-544), Test-Connection | ping.exe/tracert/group names are localized on Arabic Windows |
 | 2026-09 | Port check / discovery need an explicit authorization checkbox; discovery limited to attached private /24 | Authorized-use only; prevents accidental scanning of others |
-| 2026-09 | Password recovery = orchestration only; engine is user-installed John/hashcat | Spec: don't reimplement cracking engines; keeps Blazma auditable and license-clean |
 | 2026-09 | Recovery extracts the file's hash with John's own `*2john` tools (rar2john/zip2john next to john.exe) into a temp hash file, then runs the chosen engine on that — never the archive; hashcat gets `-m` from the hash prefix, else defer to John | John/hashcat can't read an archive directly; the earlier build passed the archive itself and always found nothing in 0.0s |
 | 2026-09 | Recovered secrets reach the UI once, never logs/history | Secrets must not persist on disk |
 | 2026-09 | Reports: every value HTML-escaped, no scripts, `default-src 'none'` CSP; PDF rendered in a hidden sandboxed window with JavaScript disabled | Evidence strings come from malware/untrusted sources; a report must never become an attack vector |
@@ -185,28 +162,16 @@ API keys only via Electron `safeStorage` (DPAPI) — refuse to store if encrypti
 | 2026-09 | NetworkGate HTTP transport = Chromium net stack (in-memory session, credentials omitted); `redirect:'manual'` goes through `net.request` | Honours Windows proxy/PAC and certificate store like a browser; Electron's fetch cancels manual redirects |
 | 2026-09 | Tamper checks are separate from the Device Security Score and never say "infected" | Ad-blockers, corporate proxies and debugging tools make similar changes; each finding shows its evidence and why it matters |
 | 2026-09 | Extension "needs attention" = provenance (sideloaded/external/unsigned) or debugger; broad permissions alone = "broad access" | Ad-blockers and password managers legitimately need all-sites access; how an extension was installed is the stronger malware signal |
-| 2026-09 | Hayabusa 4.1.0 bundled (AGPL-3.0 separate program + DRL-1.1 rules, source link in its LICENSE.txt); runs `dfir-timeline -t jsonl -p super-verbose` so each match keeps its rule author (DRL) | Sigma-based event-log hunting without extra tools; aggregation with a separate AGPL program is compatible with GPL-3.0 |
-| 2026-09 | ATT&CK data is a generated compact table (scripts/make-attack-data.mjs) incl. MITRE's revoked-by map | Detection rules still use ids ATT&CK 19 replaced (e.g. T1070.001 → T1685.005); 41 KB instead of the 54 MB bundle |
-| 2026-09 | IOC CSV cells starting with = + - @ are prefixed with ' | Evidence comes from attackers; exported CSV must not execute formulas in a spreadsheet |
-| 2026-09 | Portable mode = `portable.txt` marker next to the exe (added by scripts/make-portable.mjs to the zip), data in `Blazma-data`; userData redirected before the single-instance lock | One build for installer and zip; a portable copy never touches %APPDATA%; DPAPI-encrypted keys stay bound to the Windows account (stated in UI) |
-| 2026-09 | Updates: manual check only, link to the release page built in main (never the API's URL); no auto-download/installer | The app never downloads or runs binaries by itself; a signed-installer auto-update can come later |
-| 2026-09 | File/folder Defender scans use -DisableRemediation | Blazma reports; the user decides (quick/full follow Defender policy, stated in UI) |
-| 2026-09 | Branding: product name "Blazma Cyber" (not all-caps); logo = Blazma family hexagon (#FFB300→#FF3D00 gradient) with a white shield + check (`branding/`, `build/icon.*` via scripts/make-icon.mjs); env vars stay `BLAZMA_*`. UI = the Blazma family palette shared by Get, Boost, Crosshair, AI and NT: graphite surfaces (`#121216` / `#1c1c22`), accent `#FF6D00` (light theme `#c2410c`), solid primary buttons and outlined secondary ones; README header = centered logo + release/license/downloads badges | One family look across the Blazma apps; env names are an internal contract |
+| 2026-09 | Portable mode = `portable.txt` marker next to the exe (added by scripts/make-portable.mjs to the zip), data in `Nakhla-data` (an upgraded copy keeps reading `Blazma-data`); userData redirected before the single-instance lock | One build for installer and zip; a portable copy never touches %APPDATA%; DPAPI-encrypted keys stay bound to the Windows account (stated in UI) |
+| 2026-12 | Updates: the user presses Check, then Download and install; the setup .exe comes only from this repository's GitHub release (redirects only to GitHub hosts), its SHA-256 must equal the asset `digest` or SHA256SUMS.txt before it runs (NSIS `/S`); a mismatch deletes the file | No silent background updates; a file that cannot be verified never runs |
+| 2026-09 | File/folder Defender scans use -DisableRemediation | The app reports; the user decides (quick/full follow Defender policy, stated in UI) |
+| 2026-12 | Renamed to Nakhla Cyber 2.0: appId `com.blazmacyber.workbench`, the old data folder, quarantine files and scheduled task are kept/migrated so the update installs in place; env vars accept `NAKHLA_*` and the old `BLAZMA_*`. Look = Nakhla family ink and yellow (`#0B0B0C` / `#F5C518`, ink text on yellow), flat 1px lines, 2px/4px radii, no gradients, glows or motion; Readex Pro headings, IBM Plex Sans Arabic body | One family look; existing users keep their settings and data |
 | 2026-09 | Developer credit = `APP_AUTHOR` ('mr-kateba', src/shared/api.ts): About, language picker, sidebar footer, installer copyright, package author, README. Commits are authored as `mr-kateba <132195893+mr-kateba@users.noreply.github.com>` | Owner's decision: the project is published under the owner's name |
-| 2026-09 | OSINT accounts check = WhatsMyName rules (`src/core/username-sites.json` from scripts/make-username-sites.mjs, pinned commit, CC BY-SA 4.0); found only on the exact exists-signature, missing only on the missing-signature, else "couldn't check" + reason; adult/dating/political/archive categories left out | Honest results (no guessing from status codes alone); a maintained open list instead of hand-written site rules |
 | 2026-09 | No drive-encryption (BitLocker) check in the Device Security Score | Owner decision: prompting people to turn on BitLocker risks data loss when the recovery key isn't saved |
-| 2026-09 | Nmap and Wireshark are user-installed, never bundled; Nmap runs fixed profiles (-sT, -n, no NSE scripts, no user flags) only against private/link-local/loopback/CGNAT IPs or attached /24s, after an authorization confirmation | Same rule as John/hashcat: Blazma orchestrates, never ships or downloads scanners; limits keep scans on the user's own network |
-| 2026-09 | Live capture = Windows pktmon (built in, one UAC prompt after confirmation) or dumpcap when Wireshark+Npcap exist; reports never contain cookies, auth headers, query strings or bodies | Works on every Windows 10/11 without installing a driver; captures contain other people's data, so only metadata is shown |
 | 2026-09 | Wi-Fi reads numbers from the WLAN API (C# via Add-Type, source in BLAZMA_ARG_SRC) and saved profiles via `netsh wlan export profile` without `key=clear`; `<sharedKey>` is removed before parsing | Locale-independent; Wi-Fi passwords must never be read |
 | 2026-09 | File integrity: "modified" = SHA-256 differs; same content + new time = "touched" (not a change); new content + old time = hiding pattern (red) | Timestamps are forgeable, hashes are not |
 | 2026-09 | Smart search only pre-fills a tool; the user still starts every lookup | Pasting an indicator must never send it anywhere by itself |
-| 2026-09 | Password-recovery resource setting maps to the engines' own flags (John --fork=<cores>, hashcat -w/-D); fork count computed in main from os.cpus, never the renderer; speed only | Let the user's own engine use their hardware without Blazma reimplementing anything |
-| 2026-09 | Known-device watch stores MACs the discovery already found; 'new' is a memory aid, never 'infected'; cleared with activity | A new device is usually a guest; flag it honestly without alarming verdicts |
 | 2026-09 | Outlook .msg = own read-only CFB parser (src/core/cfb.ts) → MIME (src/core/msg.ts) → the unchanged email analysis; no transport headers = honest "can't verify" notice | No dependency for a small, well-specified format; one analysis path for .eml and .msg |
 | 2026-09 | Encryption detection reads the container's own structures (RAR blocks, 7z index, OLE streams); when the file can't confirm either way it is `undetermined` (never a guessed yes/no) and the user may still continue | A signature alone says nothing about a password; the owner of a protected RAR must not be told it isn't protected |
 | 2026-09 | QR decoding runs in the sandboxed renderer (jsQR, Apache-2.0, bundled); main only reads bytes with size/signature/pixel limits; Wi-Fi passwords and 2FA secrets are never returned; links are never opened | Untrusted image parsing stays out of the main process; a QR code must never act by itself |
-| 2026-10 | IP globe = bundled NASA Blue/Black Marble (public domain) on a WebGL 2 sphere, CPU painter when WebGL is unavailable; day/night from the computed subsolar point; only the looked-up coordinates are marked, no accuracy radius | Realistic and offline; ipinfo gives no accuracy, so drawing a radius would be a fabricated result; many PCs/VMs have no GPU |
-| 2026-10 | Chain of custody = append-only SHA-256 hash chain per case (`custody` in the case JSON); every mutation goes through CaseService and logs; removals are recorded, never silent; verification compares current contents with the log; head hash printed in reports | Evidence must be provably unchanged; a local chain can be rebuilt by someone who rewrites the whole file, so the head hash is meant to be kept elsewhere (stated in UI) |
-| 2026-10 | Scheduled checkup = per-user Task Scheduler task (least privilege, interactive token) created via ScheduledTasks from XML passed in BLAZMA_ARG_XML; it only starts Blazma `--scheduled-checkup`, which runs the normal read-only checkup (hidden window or the open instance) and notifies; installed/portable builds only | No background service or elevated helper; the user sees and removes the task in the app; our own persistence review recognises it exactly instead of flagging it |
-| 2026-10 | Network speed = adapters' own byte counters (Get-NetAdapterStatistics on physical, Up adapters; /proc/net/dev without virtual interfaces) via ONE long-lived PowerShell sampler, started on demand and stopped when the dashboard stops asking | Locale-independent (no localized perf-counter names); no per-second PowerShell storm; nothing samples in the background |
-| 2026-10 | Wordlists = remembered paths only (state/wordlists.json, max 50), exact line counts by streaming (cached by size+mtime), John's run/password.lst offered when John is configured; the add dialog runs in main | Recovery needs the user's own lists handy without Blazma copying or shipping password lists; counts are real, never estimated |
+| 2026-10 | Scheduled checkup = per-user Task Scheduler task (least privilege, interactive token) created via ScheduledTasks from XML passed in BLAZMA_ARG_XML; it only starts the app with `--scheduled-checkup`, which runs the normal read-only checkup (hidden window or the open instance) and notifies; installed/portable builds only | No background service or elevated helper; the user sees and removes the task in the app; our own persistence review recognises it exactly instead of flagging it |

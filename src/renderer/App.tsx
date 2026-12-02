@@ -45,7 +45,10 @@ export function App() {
       <LanguagePicker
         onPick={async (lang: Lang, uiMode) => {
           const r = await window.blazma.settings.update({ language: lang, reportLanguage: lang, uiMode });
-          if (r.ok) setSettings(r.data);
+          if (!r.ok) return;
+          // First run: straight to the checkup; afterwards it offers the Downloads watch and a weekly run.
+          sessionStorage.setItem(FIRST_RUN, '1');
+          setSettings(r.data);
         }}
       />
     );

@@ -1,44 +1,44 @@
 <div dir="rtl">
 
-## Blazma Cyber 1.1.9
+## Nakhla Cyber 2.0.0 (كانت Blazma Cyber)
 
-منصة أمن سيبراني دفاعي لـ Windows 10/11، محلية أولًا، بالعربي والإنجليزي. الشرح الكامل: [README.ar.md](https://github.com/mr-kateba/Blazma-Cyber/blob/main/README.ar.md)
+البرنامج صار اسمه **Nakhla Cyber** ضمن عائلة نخلة، بشكل جديد بالأسود والأصفر.
+التحديث يُثبَّت فوق Blazma Cyber مباشرة: إعداداتك ومفاتيح API والحجر والتقارير والفحص المجدول باقية كما هي.
 
-### الجديد في 1.1.9
-- **قوائم كلمات المرور** في «استعادة كلمات المرور»: أضف قوائمك مرة واحدة واخترها من قائمة، مع العدد الدقيق لكلمات المرور وحجم كل قائمة. قائمة John المرفقة (`password.lst`) تظهر تلقائيًا عند ضبط John. Blazma يتذكّر مكان الملفات فقط — لا ينسخها ولا يعدّلها ولا يحذفها.
+### الجديد
+- **نزّل وثبّت** من الإعدادات ← حول: يُنزَّل المثبّت من إصدارات GitHub لهذا المشروع، ولا يُشغَّل إلا إذا طابقت بصمته SHA-256 المنشورة.
+- أول تشغيل يأخذك إلى الفحص الشامل، ثم يعرض مراقبة التنزيلات وفحصاً أسبوعياً.
+- أخطاء إنذار كاذب أقل في حكم محلل الملفات.
+- البحث بالهاش والتحقق من المجموع صارا داخل محلل الملفات.
 
-سابقًا في 1.1.8: سلسلة حفظ الأدلة، الفحص الدوري المجدول، وسرعة الشبكة الآن.
+### ما أُزيل ولماذا
+ركّزنا البرنامج على حماية جهاز البيت، فأزلنا الأدوات البعيدة عن ذلك: استعادة كلمات المرور، OSINT،
+التقاط حركة الشبكة، فحص Nmap، تحليل سجلات الأحداث (Hayabusa)، فحص الذاكرة (HollowsHunter)، القضايا
+وسلسلة حفظ الأدلة، صيد التهديدات، مركز السمعة، مختبر الهاشات، الكرة الأرضية، وسرعة الشبكة في لوحة التحكم.
 
 ### التثبيت
-1. نزّل `Blazma-Cyber-*-x64-setup.exe`.
-2. المثبّت **غير موقّع بشهادة توقيع كود** بعد ← **Windows protected your PC** ← **More info** ثم **Run anyway**.
-3. التثبيت للمستخدم الحالي، بلا صلاحيات مسؤول.
-
-**بدون تثبيت:** `Blazma-Cyber-*-x64-portable.zip` — فكّ الضغط وشغّل `Blazma Cyber.exe`؛ البيانات في `Blazma-data` بجانبه.
-
-### التحقق من الملف
-- **مصدر البناء:** `gh attestation verify Blazma-Cyber-1.1.9-x64-setup.exe -R mr-kateba/Blazma-Cyber`
-- **SHA-256:** قارن `Get-FileHash .\Blazma-Cyber-1.1.9-x64-setup.exe -Algorithm SHA256` بملف `SHA256SUMS.txt`.
-
-### الحالة بصدق
-- مُتحقَّق منه آليًا على Windows حقيقي: النظام، Defender، التوقيع الرقمي، التحليل الجنائي، الشبكة، pktmon، الواي فاي، الواجهة كاملة، وبناء المثبّت.
-- **لم يُختبر بعد يدويًا:** الواي فاي على جهاز فيه كرت واي فاي، Nmap على Windows، التثبيت/الإزالة على سطح مكتب، فحص Defender السريع/الكامل، ومحركات John/hashcat الحقيقية.
+`Nakhla-Cyber-2.0.0-x64-setup.exe` — للمستخدم الحالي دون صلاحيات مسؤول. قارن البصمة مع `SHA256SUMS.txt`.
 
 </div>
 
 ---
 
-## Blazma Cyber 1.1.9
+## Nakhla Cyber 2.0.0 (formerly Blazma Cyber)
 
-Privacy-first, local-first, bilingual (Arabic/English) defensive cybersecurity workbench for Windows 10/11.
+The app is now **Nakhla Cyber**, part of the Nakhla family, with a new ink-and-yellow look.
+It installs over Blazma Cyber in place: settings, API keys, quarantine, reports and the scheduled checkup are kept.
 
-**New in 1.1.9**
-- **My wordlists** in Password Recovery: add your own lists once and pick them from a menu, with each list's exact number of passwords and size. John's own `password.lst` appears by itself when John is set up. Blazma only remembers where the files are — it never copies, changes or deletes them.
+### New
+- **Download and install** in Settings → About: the installer comes from this project's GitHub release and runs only if its SHA-256 matches the published one.
+- First run opens the checkup, then offers the Downloads watch and a weekly checkup.
+- Fewer false positives in the File Analyzer verdict.
+- Hash lookup and checksum verification moved into the File Analyzer.
 
-Earlier in 1.1.8: chain of custody for cases, scheduled checkup, live network speed.
+### Removed, and why
+The app now focuses on defending a home PC. Removed: password recovery, OSINT, network traffic
+capture, Nmap service scan, event-log hunting (Hayabusa), memory scan (HollowsHunter), cases and
+chain of custody, threat hunting, reputation center, hash lab, the IP globe and the dashboard network speed.
 
-- **Portable:** `Blazma-Cyber-*-x64-portable.zip` runs without installing; data stays in `Blazma-data` next to it.
-- **Unsigned** (no certificate yet): SmartScreen → **More info → Run anyway**. Per-user install, no admin.
-- **Verify provenance:** `gh attestation verify Blazma-Cyber-1.1.9-x64-setup.exe -R mr-kateba/Blazma-Cyber`.
-- **Verify integrity:** compare `Get-FileHash <file> -Algorithm SHA256` with `SHA256SUMS.txt`.
-- Verified automatically on real Windows in CI; not yet hand-tested: Wi-Fi hardware, Nmap on Windows, install/uninstall, Defender quick/full scans, real John/hashcat.
+### Install
+`Nakhla-Cyber-2.0.0-x64-setup.exe` — per-user, no administrator rights. Verify with `SHA256SUMS.txt`
+(`Get-FileHash <file> -Algorithm SHA256`).
