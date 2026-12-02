@@ -33,7 +33,6 @@ const api: BlazmaApi = {
     pickFile: () => invoke('files:pick'),
     pickFolder: () => invoke('files:pickFolder'),
     analyze: (path, taskId) => invoke('files:analyze', path, taskId),
-    hash: (path, taskId) => invoke('files:hash', path, taskId),
     cancel: (taskId) => invoke('files:cancel', taskId),
     onProgress: (cb) => {
       const listener = (_e: unknown, p: TaskProgress) => cb(p);
@@ -44,7 +43,6 @@ const api: BlazmaApi = {
   privacy: {
     networkActivity: () => invoke('privacy:networkActivity'),
     clear: (target) => invoke('privacy:clear', target),
-    publicIp: () => invoke('privacy:publicIp'),
   },
   activity: {
     recent: (limit) => invoke('activity:recent', limit),
@@ -162,10 +160,7 @@ const api: BlazmaApi = {
     neighbors: () => invoke('net:neighbors'),
     subnets: () => invoke('net:subnets'),
     discover: (cidr, taskId) => invoke('net:discover', cidr, taskId),
-    knownDevices: () => invoke('net:knownDevices'),
     trustDevices: (macs) => invoke('net:trustDevices', macs),
-    renameDevice: (mac, name) => invoke('net:renameDevice', mac, name),
-    forgetDevice: (mac) => invoke('net:forgetDevice', mac),
   },
   secrets: {
     status: () => invoke('secrets:status'),

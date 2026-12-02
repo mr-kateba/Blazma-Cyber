@@ -72,7 +72,7 @@ describe.runIf(WIN)('Windows integration (real PowerShell / Defender / Authentic
     expect(procs.rows.length).toBeGreaterThan(5);
     for (const [name, fn] of Object.entries({
       connections: forensics.connections, services: forensics.services, drivers: forensics.drivers, startup: forensics.startup,
-      tasks: forensics.tasks, users: forensics.users, software: forensics.software, usb: forensics.usb,
+      tasks: forensics.tasks, users: forensics.users, software: forensics.software,
     })) {
       const r = await fn();
       expect(Array.isArray(r.rows), name).toBe(true);
@@ -80,8 +80,6 @@ describe.runIf(WIN)('Windows integration (real PowerShell / Defender / Authentic
     }
     expect((await forensics.services()).rows.length).toBeGreaterThan(10);
     expect((await forensics.users()).rows.length).toBeGreaterThan(0);
-    const ev = await forensics.events('System', [1, 2, 3, 4], 20);
-    expect(ev.rows.length).toBeGreaterThan(0);
   }, 300_000);
 
   it('network toolkit: adapters, routes and localhost ping (Offline Mode on — nothing external)', async () => {

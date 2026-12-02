@@ -1,21 +1,16 @@
 // Read-only local forensics.
 //
 // Windows: fixed PowerShell scripts that only QUERY (Get-*, CIM, registry reads). Nothing here
-// modifies the system. Parameters (log name, count, path lists) arrive via BLAZMA_ARG_* env vars.
-// Linux: /proc-based fallbacks for processes and connections, so the module is useful (and testable)
-// everywhere; Windows-only modules report `unsupported_platform` honestly.
+// modifies the system. Parameters (path lists) arrive via BLAZMA_ARG_* env vars.
 //
 // Access denied is expected for some data as a standard user; modules degrade and say so.
 
-import { readFile, readdir, readlink } from 'node:fs/promises';
 import { writeFileSync, rmSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type {
-  ConnectionRow, DriverRow, EventLogName, EventRow, ForensicsResult, ProcessRow, ServiceRow, SignatureRow, SoftwareRow, StartupRow,
-  TaskRow, UsbRow, UserRow,
+  ConnectionRow, DriverRow, ForensicsResult, ProcessRow, ServiceRow, SignatureRow, SoftwareRow, StartupRow, TaskRow, UserRow,
 } from '../../shared/api';
-import { isUnquotedServicePath, parseProcNet, parseServiceBinary } from '../../core/netparse';
+import { isUnquotedServicePath, parseServiceBinary } from '../../core/netparse';
 import { runPowerShellJson } from './powershell';
 import { subDir } from './paths';
 
@@ -91,26 +86,6 @@ foreach ($k in $keys) {
     @{ name = [string]$_.DisplayName; version = [string]$_.DisplayVersion; publisher = [string]$_.Publisher; date = [string]$_.InstallDate; scope = $k.s }
   }
 }`),
-  usb: wrap(`
-$root = 'HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\USBSTOR'
-# No USBSTOR key simply means no USB storage device was ever attached: an empty result, not an error.
-if (Test-Path -LiteralPath $root) { Get-ChildItem -LiteralPath $root -ErrorAction Stop | ForEach-Object {
-  $vp = $_.PSChildName
-  Get-ChildItem -Path $_.PSPath -ErrorAction SilentlyContinue | ForEach-Object {
-    $fn = (Get-ItemProperty -Path $_.PSPath -Name FriendlyName -ErrorAction SilentlyContinue).FriendlyName
-    @{ name = [string]$fn; serial = [string]$_.PSChildName; vp = [string]$vp }
-  }
-} }`),
-  // Parameters via env: log name (allow-listed in TS), max events, levels "1,2,3"
-  events: wrap(`
-$levels = @(([string]$env:BLAZMA_ARG_LEVELS).Split(',') | Where-Object { $_ } | ForEach-Object { [int]$_ })
-$filter = @{ LogName = [string]$env:BLAZMA_ARG_LOG }
-if ($levels.Count -gt 0) { $filter.Level = $levels }
-Get-WinEvent -FilterHashtable $filter -MaxEvents ([int]$env:BLAZMA_ARG_MAX) -ErrorAction Stop | ForEach-Object {
-  $msg = [string]$_.Message
-  if ($msg.Length -gt 2000) { $msg = $msg.Substring(0, 2000) }
-  @{ time = ${iso('$_.TimeCreated')}; id = [int]$_.Id; level = [string]$_.LevelDisplayName; provider = [string]$_.ProviderName; msg = $msg }
-}`),
   // Batch Authenticode check: paths come from a temp file (one per line), never the script text.
   signatures: wrap(`
 Get-Content -LiteralPath $env:BLAZMA_ARG_LIST -Encoding UTF8 -ErrorAction Stop | Where-Object { $_ } | ForEach-Object {
@@ -133,7 +108,6 @@ async function runScript<T>(script: string, args?: Record<string, string>, timeo
   const r = await runPowerShellJson<Wrapped<T>>(script, { args, timeoutMs });
   if (!r.ok) {
     if (r.error === 'powershell_failed' && /access.+denied|UnauthorizedAccess|privilege/i.test(r.detail ?? '')) throw new ForensicsError('access_denied');
-    if (r.error === 'powershell_failed' && /No events were found/i.test(r.detail ?? '')) return { rows: [], elevated: false };
     throw new ForensicsError(r.error);
   }
   const rows = r.data.rows == null ? [] : Array.isArray(r.data.rows) ? r.data.rows : [r.data.rows];
@@ -147,105 +121,9 @@ function result<T>(rows: T[], source: ForensicsResult<T>['source'], elevated: bo
   return { rows, collectedAt: now(), source, elevated, ...(partial ? { partial } : {}) };
 }
 
-// ---------------------------------------------------------------- Linux fallbacks (procfs)
-
-async function linuxUsers(): Promise<Map<number, string>> {
-  const m = new Map<number, string>();
-  try {
-    for (const line of (await readFile('/etc/passwd', 'utf8')).split('\n')) {
-      const f = line.split(':');
-      if (f.length > 2) m.set(Number(f[2]), f[0]!);
-    }
-  } catch {
-    /* ignore */
-  }
-  return m;
-}
-
-async function linuxProcesses(): Promise<ForensicsResult<ProcessRow>> {
-  const users = await linuxUsers();
-  const pids = (await readdir('/proc')).filter((d) => /^\d+$/.test(d));
-  let denied = 0;
-  const bootTime = await readFile('/proc/stat', 'utf8').then((t) => Number(/btime (\d+)/.exec(t)?.[1] ?? 0)).catch(() => 0);
-  const hz = 100;
-  const rows = await Promise.all(
-    pids.map(async (p): Promise<ProcessRow | null> => {
-      try {
-        const stat = await readFile(`/proc/${p}/stat`, 'utf8');
-        const name = stat.slice(stat.indexOf('(') + 1, stat.lastIndexOf(')'));
-        const rest = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-        const ppid = Number(rest[1]);
-        const startTicks = Number(rest[19]);
-        const status = await readFile(`/proc/${p}/status`, 'utf8').catch(() => '');
-        const uid = Number(/^Uid:\s+(\d+)/m.exec(status)?.[1] ?? NaN);
-        const cmd = (await readFile(`/proc/${p}/cmdline`, 'utf8').catch(() => '')).replace(/\0+$/, '').replace(/\0/g, ' ');
-        let path: string | null = null;
-        try {
-          path = await readlink(`/proc/${p}/exe`);
-        } catch {
-          denied++;
-        }
-        return {
-          pid: Number(p),
-          ppid: Number.isFinite(ppid) ? ppid : null,
-          name,
-          path,
-          commandLine: cmd || null,
-          user: Number.isFinite(uid) ? users.get(uid) ?? String(uid) : null,
-          started: bootTime && Number.isFinite(startTicks) ? new Date((bootTime + startTicks / hz) * 1000).toISOString() : null,
-        };
-      } catch {
-        return null; // process exited while reading
-      }
-    }),
-  );
-  const list = rows.filter((r): r is ProcessRow => !!r).sort((a, b) => a.pid - b.pid);
-  return result(list, 'procfs', process.getuid?.() === 0, denied > 0 ? 'forensics.partialAccess' : undefined);
-}
-
-/** Maps socket inode → pid by walking /proc/<pid>/fd (best effort; needs same-user or root). */
-async function inodeToPid(): Promise<Map<number, number>> {
-  const map = new Map<number, number>();
-  const pids = (await readdir('/proc')).filter((d) => /^\d+$/.test(d));
-  await Promise.all(
-    pids.map(async (p) => {
-      try {
-        for (const fd of await readdir(`/proc/${p}/fd`)) {
-          const l = await readlink(`/proc/${p}/fd/${fd}`).catch(() => '');
-          const m = /^socket:\[(\d+)\]$/.exec(l);
-          if (m) map.set(Number(m[1]), Number(p));
-        }
-      } catch {
-        /* no access */
-      }
-    }),
-  );
-  return map;
-}
-
-async function linuxConnections(): Promise<ForensicsResult<ConnectionRow>> {
-  const files: Array<[string, 'TCP' | 'UDP']> = [['/proc/net/tcp', 'TCP'], ['/proc/net/tcp6', 'TCP'], ['/proc/net/udp', 'UDP'], ['/proc/net/udp6', 'UDP']];
-  const entries = (await Promise.all(files.map(async ([f, proto]) => parseProcNet(await readFile(f, 'utf8').catch(() => ''), proto)))).flat();
-  const owners = await inodeToPid();
-  const names = new Map<number, string>();
-  await Promise.all(
-    [...new Set(owners.values())].map(async (pid) => {
-      const comm = await readFile(`/proc/${pid}/comm`, 'utf8').catch(() => '');
-      if (comm) names.set(pid, comm.trim());
-    }),
-  );
-  const rows: ConnectionRow[] = entries.map((e) => {
-    const pid = owners.get(e.inode) ?? null;
-    return { protocol: e.protocol, localAddress: e.localAddress, localPort: e.localPort, remoteAddress: e.remoteAddress, remotePort: e.remotePort, state: e.state, pid, process: pid !== null ? names.get(pid) ?? null : null };
-  });
-  const unknown = rows.filter((r) => r.pid === null).length;
-  return result(rows, 'procfs', process.getuid?.() === 0, unknown > 0 ? 'forensics.partialAccess' : undefined);
-}
-
 // ---------------------------------------------------------------- public API
 
 export async function processes(): Promise<ForensicsResult<ProcessRow>> {
-  if (!isWin()) return linuxProcesses();
   const r = await runScript<Record<string, unknown>>(SCRIPTS.processes);
   const rows = r.rows.map((x) => ({
     pid: n(x.pid) ?? 0,
@@ -261,7 +139,6 @@ export async function processes(): Promise<ForensicsResult<ProcessRow>> {
 }
 
 export async function connections(): Promise<ForensicsResult<ConnectionRow>> {
-  if (!isWin()) return linuxConnections();
   const r = await runScript<Record<string, unknown>>(SCRIPTS.connections);
   const rows: ConnectionRow[] = r.rows.map((x) => ({
     protocol: x.p === 'UDP' ? 'UDP' : 'TCP',
@@ -356,38 +233,6 @@ export async function software(): Promise<ForensicsResult<SoftwareRow>> {
   return result(rows.sort((a, b) => a.name.localeCompare(b.name)), 'powershell', r.elevated);
 }
 
-export async function usb(): Promise<ForensicsResult<UsbRow>> {
-  const r = await runScript<Record<string, unknown>>(SCRIPTS.usb);
-  return result(r.rows.map((x) => ({ name: s(x.name) ?? s(x.vp) ?? '?', serial: s(x.serial), vendorProduct: s(x.vp) })), 'powershell', r.elevated);
-}
-
-export const EVENT_LOGS: readonly EventLogName[] = [
-  'System',
-  'Application',
-  'Security',
-  'Windows PowerShell',
-  'Microsoft-Windows-PowerShell/Operational',
-  'Microsoft-Windows-Windows Defender/Operational',
-];
-
-export async function events(log: unknown, levels: unknown, max: unknown): Promise<ForensicsResult<EventRow>> {
-  if (typeof log !== 'string' || !(EVENT_LOGS as readonly string[]).includes(log)) throw new ForensicsError('invalid_input');
-  const lv = Array.isArray(levels) ? levels.filter((x): x is number => Number.isInteger(x) && x >= 1 && x <= 5) : [];
-  const count = typeof max === 'number' && Number.isInteger(max) ? Math.min(Math.max(max, 1), 500) : 100;
-  try {
-    const r = await runScript<Record<string, unknown>>(SCRIPTS.events, { LOG: log, LEVELS: lv.join(','), MAX: String(count) }, 90_000);
-    return result(
-      r.rows.map((x) => ({ time: s(x.time), id: n(x.id) ?? 0, level: s(x.level), provider: s(x.provider), message: s(x.msg) ?? '' })),
-      'powershell',
-      r.elevated,
-    );
-  } catch (e) {
-    // The Security log requires administrator rights: say exactly that.
-    if (log === 'Security' && e instanceof ForensicsError && (e.code === 'access_denied' || e.code === 'powershell_failed')) throw new ForensicsError('security_log_needs_admin');
-    throw e;
-  }
-}
-
 /** Verifies Authenticode for many paths in one PowerShell run (paths passed via a temp file). */
 export async function signatures(paths: unknown): Promise<SignatureRow[]> {
   if (!Array.isArray(paths)) throw new ForensicsError('invalid_input');
@@ -412,19 +257,3 @@ export async function signatures(paths: unknown): Promise<SignatureRow[]> {
   }
 }
 
-/** Current user's PSReadLine history (read directly, never logged). Shown only on explicit request. */
-export async function powershellHistory(): Promise<{ path: string; lines: string[]; total: number }> {
-  const base = isWin() ? process.env.APPDATA || join(homedir(), 'AppData', 'Roaming') : join(homedir(), '.local', 'share');
-  const path = isWin()
-    ? join(base, 'Microsoft', 'Windows', 'PowerShell', 'PSReadLine', 'ConsoleHost_history.txt')
-    : join(base, 'powershell', 'PSReadLine', 'ConsoleHost_history.txt');
-  let text: string;
-  try {
-    text = await readFile(path, 'utf8');
-  } catch (e) {
-    const code = (e as NodeJS.ErrnoException).code;
-    throw new ForensicsError(code === 'ENOENT' ? 'ps_history_missing' : 'access_denied');
-  }
-  const all = text.split(/\r?\n/).filter((l) => l.trim());
-  return { path, lines: all.slice(-500), total: all.length };
-}

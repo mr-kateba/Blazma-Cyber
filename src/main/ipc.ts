@@ -2,8 +2,7 @@ import { app, clipboard, dialog, ipcMain, Notification, safeStorage, shell, type
 import { existsSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import type { ClearTarget, Result } from '../shared/api';
 import { NetworkGate, OfflineModeError } from '../core/network-gate';
-import { isIP } from '../core/validation';
-import { AnalysisError, analyzeFile, hashFile, hashText, type AnalysisEngines } from './services/file-analysis';
+import { AnalysisError, analyzeFile, type AnalysisEngines } from './services/file-analysis';
 import { verifySignature } from './services/windows-security';
 import { QuarantineError, QuarantineService } from './services/quarantine';
 import { DefenderError, findMpCmdRun, getThreatHistory, runDefenderScan } from './services/defender';
@@ -266,13 +265,6 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
       return res;
     }),
   );
-  handle('files:hash', (path: unknown, taskId: unknown) =>
-    runTask(taskId, async (signal) => {
-      const res = await hashFile(path, signal, progress(taskId as string));
-      history.record({ kind: 'hash_file', subject: String(path).split(/[\\/]/).pop() ?? '', summaryKey: 'activity.summary.hashed' });
-      return res;
-    }),
-  );
   handle('files:pickFolder', async () => {
     const win = getWindow();
     const opts = { properties: ['openDirectory' as const] };
@@ -317,20 +309,6 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
     }
     logger.security('data_cleared', { target: t });
     return { ok: true, data: true };
-  });
-  handle('privacy:publicIp', async () => {
-    // Explicit, user-initiated request only. Goes through the gate (blocked in Offline Mode, logged).
-    const res = await gate.request({
-      module: 'dashboard',
-      service: 'ipify',
-      url: 'https://api.ipify.org?format=json',
-      dataKind: 'privacy.data.connection_only',
-      timeoutMs: 10000,
-    });
-    if (!res.ok) return fail('api_error', String(res.status));
-    const body = (await res.json()) as { ip?: unknown };
-    if (typeof body.ip !== 'string' || !isIP(body.ip)) return fail('invalid_response');
-    return { ok: true, data: { ip: body.ip, service: 'api.ipify.org' } };
   });
 
   handle('activity:recent', (limit: unknown) => history.activity.list(typeof limit === 'number' ? Math.min(Math.max(1, limit), 200) : 20));
@@ -617,17 +595,8 @@ export function registerIpc(getWindow: () => BrowserWindow | null, isTrustedSend
   handle('net:routes', async () => ({ ok: true, data: await net.routes() }));
   handle('net:neighbors', async () => ({ ok: true, data: await net.neighbors() }));
   handle('net:subnets', () => ({ ok: true, data: net.localSubnets() }));
-  handle('net:knownDevices', () => ({ ok: true, data: deviceWatch.list() }));
   handle('net:trustDevices', (macs: unknown) => {
     for (const m of Array.isArray(macs) ? macs : []) deviceWatch.setTrusted(m, true);
-    return { ok: true, data: true };
-  });
-  handle('net:renameDevice', (mac: unknown, name: unknown) => {
-    deviceWatch.rename(mac, name);
-    return { ok: true, data: true };
-  });
-  handle('net:forgetDevice', (mac: unknown) => {
-    deviceWatch.forget(mac);
     return { ok: true, data: true };
   });
   handle('net:discover', (cidr: unknown, taskId: unknown) =>

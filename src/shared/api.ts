@@ -581,7 +581,7 @@ export type IndicatorKind = 'ip' | 'domain' | 'hash';
 export interface ForensicsResult<T> {
   rows: T[];
   collectedAt: string;
-  source: 'powershell' | 'procfs';
+  source: 'powershell';
   /** Whether the collector ran elevated (null = unknown). */
   elevated: boolean | null;
   /** i18n key when some data could not be read (e.g. access denied as standard user). */
@@ -662,35 +662,13 @@ export interface SoftwareRow {
   scope: 'machine' | 'user';
 }
 
-export interface UsbRow {
-  name: string;
-  serial: string | null;
-  vendorProduct: string | null;
-}
-
-export interface EventRow {
-  time: string | null;
-  id: number;
-  level: string | null;
-  provider: string | null;
-  message: string;
-}
-
-export type EventLogName =
-  | 'System'
-  | 'Application'
-  | 'Security'
-  | 'Windows PowerShell'
-  | 'Microsoft-Windows-PowerShell/Operational'
-  | 'Microsoft-Windows-Windows Defender/Operational';
-
 export interface SignatureRow {
   path: string;
   status: NonNullable<SignatureInfo['status']>;
   publisher: string | null;
 }
 
-export type ForensicsModule = 'processes' | 'connections' | 'services' | 'drivers' | 'startup' | 'tasks' | 'users' | 'software' | 'usb';
+export type ForensicsModule = 'processes' | 'connections' | 'services' | 'drivers' | 'startup' | 'tasks' | 'users' | 'software';
 
 // ---------------- Network Toolkit ----------------
 
@@ -851,14 +829,12 @@ export interface BlazmaApi {
     pickFile(): Promise<string | null>;
     pickFolder(): Promise<string | null>;
     analyze(path: string, taskId: string): Promise<Result<FileAnalysis>>;
-    hash(path: string, taskId: string): Promise<Result<HashResult & { sizeBytes: number }>>;
     cancel(taskId: string): Promise<void>;
     onProgress(cb: (p: TaskProgress) => void): () => void;
   };
   privacy: {
     networkActivity(): Promise<NetworkActivityEntry[]>;
     clear(target: ClearTarget): Promise<Result<true>>;
-    publicIp(): Promise<Result<{ ip: string; service: string }>>;
   };
   activity: {
     recent(limit: number): Promise<ActivityEntry[]>;
@@ -983,11 +959,8 @@ export interface BlazmaApi {
     neighbors(): Promise<Result<NeighborRow[]>>;
     subnets(): Promise<Result<Array<{ cidr: string; interface: string; address: string }>>>;
     discover(cidr: string, taskId: string): Promise<Result<DiscoveryResult>>;
-    knownDevices(): Promise<Result<KnownDevice[]>>;
     /** Mark these MACs as expected/trusted (green). */
     trustDevices(macs: string[]): Promise<Result<true>>;
-    renameDevice(mac: string, name: string): Promise<Result<true>>;
-    forgetDevice(mac: string): Promise<Result<true>>;
   };
   secrets: {
     status(): Promise<Record<ApiKeyService, boolean>>;

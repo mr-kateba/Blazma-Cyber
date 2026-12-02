@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:net';
 
 vi.mock('electron', () => ({ app: { getPath: () => tmpdir() }, safeStorage: {} }));
 
-import { SCRIPTS, EVENT_LOGS, connections, events, processes, signatures } from '../src/main/services/forensics';
+import { SCRIPTS, signatures } from '../src/main/services/forensics';
 import { NET_SCRIPTS, NetToolsService, isLocalName, tcpProbe } from '../src/main/services/nettools';
 import { NetworkGate, OfflineModeError, type NetworkActivityEntry } from '../src/core/network-gate';
 import { assertSafeScript } from '../src/main/services/powershell';
@@ -22,47 +22,17 @@ describe('forensics scripts are fixed, read-only and injection-safe', () => {
     for (const [name, s] of Object.entries(all)) expect(s, name).not.toMatch(writes);
   });
   it('take parameters from environment variables only', () => {
-    expect(SCRIPTS.events).toContain('$env:BLAZMA_ARG_LOG');
     expect(SCRIPTS.signatures).toContain('$env:BLAZMA_ARG_LIST');
     expect(NET_SCRIPTS.PING_SCRIPT).toContain('$env:BLAZMA_ARG_TARGET');
   });
   it('registry paths reach PowerShell with single backslashes', () => {
     expect(SCRIPTS.software).toContain("'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'");
-    expect(SCRIPTS.usb).toContain("'HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\USBSTOR'");
     expect(SCRIPTS.users).toContain("Split('\\')");
     // Local Administrators group by well-known SID (works on localized Windows, e.g. Arabic)
     expect(SCRIPTS.users).toContain('S-1-5-32-544');
   });
-  it('validates event log names against an allow-list', async () => {
-    await expect(events('System; Remove-Item C:\\', [2], 10)).rejects.toMatchObject({ code: 'invalid_input' });
-    expect(EVENT_LOGS).toContain('Security');
-  });
   it('rejects bad signature path lists before touching PowerShell', async () => {
     await expect(signatures('C:\\x.exe')).rejects.toMatchObject({ code: 'invalid_input' });
-  });
-});
-
-describe.skipIf(process.platform !== 'linux')('Linux /proc collectors (real system)', () => {
-  it('lists real processes including this test runner', async () => {
-    const r = await processes();
-    expect(r.source).toBe('procfs');
-    expect(r.rows.length).toBeGreaterThan(3);
-    const me = r.rows.find((p) => p.pid === process.pid)!;
-    expect(me).toBeTruthy();
-    expect(me.ppid).toBe(process.ppid);
-    expect(me.path).toBe(process.execPath);
-  });
-  it('lists real sockets and attributes our own listener to our PID', async () => {
-    const srv: Server = createServer();
-    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
-    const port = (srv.address() as { port: number }).port;
-    try {
-      const r = await connections();
-      const mine = r.rows.find((c) => c.localPort === port && c.state === 'LISTEN');
-      expect(mine).toMatchObject({ protocol: 'TCP', localAddress: '127.0.0.1', pid: process.pid });
-    } finally {
-      srv.close();
-    }
   });
 });
 

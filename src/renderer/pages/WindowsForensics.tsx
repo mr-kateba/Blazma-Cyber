@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Eye, FileSearch, MonitorCog, RefreshCw, ShieldAlert, ShieldCheck, TerminalSquare, TriangleAlert } from 'lucide-react';
+import { FileSearch, MonitorCog, RefreshCw, ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react';
 import type {
-  ConnectionRow, DriverRow, EventLogName, EventRow, ForensicsModule, ForensicsResult, ProcessRow, ServiceRow, SignatureRow, SoftwareRow, StartupRow,
-  TaskRow, UsbRow, UserRow,
+  ConnectionRow, DriverRow, ForensicsModule, ForensicsResult, ProcessRow, ServiceRow, SignatureRow, SoftwareRow, StartupRow,
+  TaskRow, UserRow,
 } from '../../shared/api';
 import { Badge, Card, DataTable, EmptyState, ErrorState, FilterInput, IconTile, Ltr, Notice, Progress, Skeleton, Tabs, Toggle, useFilter, type Column, type Tone } from '../components/ui';
 import { useApp } from '../components/AppContext';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatDateTime, newTaskId } from '../format';
 
-type Tab = Exclude<ForensicsModule, 'usb'>;
+type Tab = ForensicsModule;
 const TABS: Tab[] = ['processes', 'connections', 'services', 'drivers', 'startup', 'tasks', 'users', 'software'];
 
 function useCollector<T>(module: ForensicsModule) {
