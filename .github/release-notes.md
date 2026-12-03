@@ -1,11 +1,17 @@
 <div dir="rtl">
 
-**Nakhla Cyber 2.0.1**
+**Nakhla Cyber 2.0.2**
 
-- إصلاح شكل لوحة التحكم: «الأدوات السريعة» كانت تطلع مربعات رمادية تطلع برا الشاشة، وصارت صفوف مرتبة. ورقم أمان جهازك صار يطلع بحجمه ولونه.
+- الصفحات تفتح من الأعلى، والقوائم المنسدلة فيها سهم، والأزرار المعطّلة رمادية.
+- ألوان أوضح في الوضع الفاتح.
+- تنزيل التحديث يفشل بوضوح لو انقطع بدل ما يعلق.
+- تنظيف بقايا من الأدوات اللي انشالت.
 
 </div>
 
-**Nakhla Cyber 2.0.1**
+**Nakhla Cyber 2.0.2**
 
-- Dashboard fix: Quick tools showed as grey boxes running off the screen; they are tidy rows now. The device security score shows at its proper size and colour.
+- Pages open at the top, dropdowns show an arrow, disabled buttons are grey.
+- Clearer colours in light theme.
+- An interrupted update download now fails cleanly instead of hanging.
+- Leftovers from removed tools cleaned up.

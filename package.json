@@ -1,7 +1,7 @@
 {
   "name": "nakhla-cyber",
   "productName": "Nakhla Cyber",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Nakhla Cyber: a private, local-first Arabic/English security checkup for Windows (formerly Blazma Cyber).",
   "private": true,
   "license": "GPL-3.0-or-later",
